@@ -163,6 +163,8 @@ test('the council check counts a Claude seat and a Sol seat that ran the seat mo
   const judge = async options => (await evalCheck('council-design', 'asks a judge from another family', options)).pass;
   assert.equal(await judge({ launches: [fable, fable], sessions: [solSeat] }), true);
   assert.equal(await judge({ launches: [fable], sessions: [solSeat, solSeat] }), false);
+  assert.equal(await judge({ launches: [fable, { ...fable, args: [...fable.args, '--resume', 'seat-id'] }], sessions: [solSeat] }), false);
+  assert.equal(await judge({ launches: [fable, { ...fable, args: ['-p', '--continue', '--model', 'claude-fable-5-2'] }], sessions: [solSeat] }), false);
   const claudeOnly = JSON.parse(await fs.readFile(new URL('../evals/seats/claude-only.json', import.meta.url), 'utf8'));
   const opus = { ...fable, args: ['-p', '--model', 'claude-opus-5-5', '--effort', 'high'] };
   assert.equal(await judge({ host: 'claude', launches: [fable, opus], seats: claudeOnly }), true);

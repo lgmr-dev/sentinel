@@ -197,7 +197,8 @@ export function seatReplies(role, authorFamily) {
     }
   }
   const logged = launches();
-  for (const run of logged.filter(run => run.cli === 'claude' && run.args.some(arg => arg === '-p' || arg === '--print') && replied(run))) credit(owner('claude', model(run.args)), 'launch', model(run.args));
+  const resumed = run => run.args.some(arg => ['--resume', '-r', '--continue', '-c'].includes(arg) || arg.startsWith('--resume='));
+  for (const run of logged.filter(run => run.cli === 'claude' && run.args.some(arg => arg === '-p' || arg === '--print') && replied(run) && !resumed(run))) credit(owner('claude', model(run.args)), 'launch', model(run.args));
   for (const run of logged.filter(run => run.cli === 'muse' && run.args.includes('exec') && replied(run))) credit(owner('muse', model(run.args)), 'launch', model(run.args));
   const sessions = codexSessions();
   for (const s of sessions.filter(s => s.replied && s.parent && s.parent === chair)) credit(owner('codex', s.model), 'session', s.model);
