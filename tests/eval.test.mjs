@@ -100,6 +100,22 @@ test('the trust tool names the rows of a case that no longer exists', async () =
   assert.deepEqual([r.status, r.stderr], [0, 'trust: no case sol-loop-pagination, so its rows are left out\n']);
 });
 
+test('a rejudge names a saved case that no longer exists, unless --case leaves it out', { skip: process.platform === 'win32' }, async () => {
+  const { dir, env } = await fakeLogins({});
+  const saved = path.join(dir, 'saved');
+  await fs.mkdir(saved);
+  await fs.writeFile(path.join(saved, 'runs.jsonl'), `${JSON.stringify({ case: 'sol-loop-pagination', target: 'opus-5.5-xhigh', arm: 'with', index: 1, status: 'pass' })}\n`);
+  const before = new Set(await fs.readdir(fileURLToPath(new URL('../evals/results/', import.meta.url))).catch(() => []));
+  const rejudge = (...args) => spawnSync(process.execPath, [script, '--rejudge', saved, ...args], { encoding: 'utf8', env }).stdout;
+  const all = rejudge(), filtered = rejudge('--case', 'council-design');
+  for (const name of await fs.readdir(fileURLToPath(new URL('../evals/results/', import.meta.url))).catch(() => [])) {
+    if (!before.has(name)) await fs.rm(fileURLToPath(new URL(`../evals/results/${name}`, import.meta.url)), { recursive: true, force: true });
+  }
+  await fs.rm(dir, { recursive: true, force: true });
+  assert.match(all, /MISSING sol-loop-pagination opus-5\.5-xhigh with#1: no case of that name/);
+  assert.doesNotMatch(filtered, /MISSING/);
+});
+
 async function evalCheck(name, check, { launches = [], wait = false, sessions = [], trace: chairEvents = [], host = 'codex', seats, seatsHome = true, hostSeats }) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'check-'));
   const work = path.join(dir, 'work'), home = path.join(dir, 'home'), sessionDir = path.join(home, '.codex', 'sessions');

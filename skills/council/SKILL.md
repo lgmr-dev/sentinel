@@ -146,8 +146,9 @@ approach, or says "arena".
    yours: `claude` for a Claude model, `gpt` for a GPT model and `muse` for a
    Muse model. A seat with no `family` is not of another family. Give the
    judge the criteria and the plans, with labels such as "Plan A" and no model
-   names. It scores each plan against each criterion. If no seat has another
-   family, do not start a judge, and say so.
+   names. It scores each plan against each criterion. Start the judge as a new
+   delegate, not as a resumed seat, because a seat knows its own plan. If no
+   seat has another family, do not start a judge, and say so.
 4. Read each plan in full and score it yourself. If you and the judge pick
    different plans, read both reasons before you decide.
 5. Take the best plan as the base. Add the strong parts of the other plans to
