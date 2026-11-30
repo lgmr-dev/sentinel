@@ -396,6 +396,18 @@ test('pre-push checks the key ID and the principals of an SSH certificate signat
     assert.equal(push.status === 0, clean, `${name}: ${push.stderr}`);
     run(['reset', '-q', '--hard', 'origin/main']);
   }
+  for (const [name, clean] of [['clean', true], ['key-id', false]]) {
+    assert.equal(run(['checkout', '-q', '-b', `side-${name}`, 'origin/main']).status, 0);
+    assert.equal(run(['commit', '-q', '--allow-empty', '-m', `side ${name}`]).status, 0);
+    assert.equal(run(['-c', 'gpg.format=ssh', '-c', `user.signingKey=${path.join(keys, `${name}-cert.pub`)}`, 'tag', '-s', '-m', 'release', `ssh-${name}`]).status, 0);
+    const tag = run(['push', '-q', 'origin', `ssh-${name}`]);
+    assert.equal(tag.status === 0, clean, `tag ${name}: ${tag.stderr}`);
+    assert.equal(run(['checkout', '-q', '-B', 'main', 'origin/main']).status, 0);
+    assert.equal(run(['merge', '-q', '--no-ff', '-m', 'merge', `ssh-${name}`]).status, 0);
+    const merged = run(['push', '-q', 'origin', `HEAD:refs/heads/merged-${name}`]);
+    assert.equal(merged.status === 0, clean, `merged tag ${name}: ${merged.stderr}`);
+    run(['reset', '-q', '--hard', 'origin/main']);
+  }
   const signed = run(['-c', 'gpg.format=ssh', '-c', `user.signingKey=${path.join(keys, 'key-id-cert.pub')}`, 'commit', '-q', '-S', '--allow-empty', '-m', 'crlf']);
   assert.equal(signed.status, 0, signed.stderr);
   const lines = run(['cat-file', 'commit', 'HEAD']).stdout.split('\n');
