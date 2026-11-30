@@ -441,7 +441,7 @@ test('pre-push checks the key ID and the principals of an SSH certificate signat
   }
   for (const [label, header] of [
     ['clean-crlf', cleanArmor.map((line) => `${line}\r`)],
-    ['clean-spaces', cleanArmor.map((line, index) => (index === 1 ? `${line}\t` : index === cleanArmor.length - 1 ? `${line} ` : line))],
+    ['clean-spaces', cleanArmor.map((line, index) => (index === 1 ? `${line}\t\f\v` : index === cleanArmor.length - 1 ? `${line} ` : line))],
   ]) {
     const commit = signedCommit(run, () => header);
     const pushed = run(['push', '-q', 'origin', `${commit}:refs/heads/${label}`]);
