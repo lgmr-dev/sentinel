@@ -375,21 +375,25 @@ test('pre-push checks the signature of a merged tag', { skip }, (t) => {
   assert.notEqual(run(['push', '-q', 'origin', `${merged}:refs/heads/merged`]).status, 0);
 });
 
-test('pre-push checks the addresses in an SSH certificate signature', { skip }, (t) => {
+test('pre-push checks the key ID and the principals of an SSH certificate signature', { skip }, (t) => {
   const { repo, run } = setup(t);
   const keys = path.join(repo, '..', 'keys');
   fs.mkdirSync(keys);
   const keygen = (...args) => assert.equal(spawnSync('ssh-keygen', ['-q', ...args], { cwd: keys }).status, 0);
   keygen('-t', 'ed25519', '-N', '', '-f', 'ca');
-  for (const [name, identity] of [['clean', 'build-key'], ['personal', personal]]) {
+  for (const [name, clean, certificate] of [
+    ['clean', true, ['-I', 'build', '-n', 'deploy', '-O', 'extension:login@github.com=a']],
+    ['key-id', false, ['-I', personal, '-n', 'deploy']],
+    ['principal', false, ['-I', 'build', '-n', `deploy,${personal}`]],
+  ]) {
     keygen('-t', 'ed25519', '-N', '', '-f', name);
-    keygen('-s', 'ca', '-I', identity, '-n', identity, `${name}.pub`);
+    keygen('-s', 'ca', ...certificate, `${name}.pub`);
     const signed = run(['-c', 'gpg.format=ssh', '-c', `user.signingKey=${path.join(keys, `${name}-cert.pub`)}`, 'commit', '-q', '-S', '--allow-empty', '-m', name]);
     assert.equal(signed.status, 0, signed.stderr);
+    const push = run(['push', '-q', 'origin', `HEAD:refs/heads/${name}`]);
+    assert.equal(push.status === 0, clean, `${name}: ${push.stderr}`);
+    run(['reset', '-q', '--hard', 'origin/main']);
   }
-  const clean = run(['push', '-q', 'origin', 'HEAD~1:refs/heads/clean']);
-  assert.equal(clean.status, 0, clean.stderr);
-  assert.notEqual(run(['push', '-q', 'origin', 'HEAD:refs/heads/personal']).status, 0);
 });
 
 test('pre-push accepts a clean commit that is larger than a pipe buffer', { skip }, (t) => {
