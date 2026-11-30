@@ -381,13 +381,14 @@ test('pre-push checks the key ID and the principals of an SSH certificate signat
   fs.mkdirSync(keys);
   const keygen = (...args) => assert.equal(spawnSync('ssh-keygen', ['-q', ...args], { cwd: keys }).status, 0);
   keygen('-t', 'ed25519', '-N', '', '-f', 'ca');
-  for (const [name, clean, certificate] of [
+  for (const [name, clean, certificate, type = 'ed25519'] of [
     ['clean', true, ['-I', 'build', '-n', 'deploy', '-O', 'extension:login@github.com=a']],
     ['key-id', false, ['-I', personal, '-n', 'deploy']],
     ['principal', false, ['-I', 'build', '-n', `deploy,${personal}`]],
     ['key-id-line', false, ['-I', `build\n${personal}`, '-n', 'deploy']],
+    ['rsa-principal', false, ['-I', 'build', '-n', `deploy,${personal}`], 'rsa'],
   ]) {
-    keygen('-t', 'ed25519', '-N', '', '-f', name);
+    keygen('-t', type, '-N', '', '-f', name);
     keygen('-s', 'ca', ...certificate, `${name}.pub`);
     const signed = run(['-c', 'gpg.format=ssh', '-c', `user.signingKey=${path.join(keys, `${name}-cert.pub`)}`, 'commit', '-q', '-S', '--allow-empty', '-m', name]);
     assert.equal(signed.status, 0, signed.stderr);
@@ -397,6 +398,9 @@ test('pre-push checks the key ID and the principals of an SSH certificate signat
   }
   const empty = signedCommit(run, () => ['gpgsig -----BEGIN SSH SIGNATURE-----', ' -----END SSH SIGNATURE-----']);
   assert.notEqual(run(['push', '-q', 'origin', `${empty}:refs/heads/empty`]).status, 0);
+  assert.equal(run(['tag', '-a', 'notes', '-m', 'notes\n-----END SSH SIGNATURE-----']).status, 0);
+  const notes = run(['push', '-q', 'origin', 'notes']);
+  assert.equal(notes.status, 0, notes.stderr);
 });
 
 test('pre-push accepts a clean commit that is larger than a pipe buffer', { skip }, (t) => {
