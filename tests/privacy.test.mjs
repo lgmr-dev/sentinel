@@ -358,6 +358,17 @@ function signedCommit(run, header) {
 
 const certificate = () => Buffer.from(`\u0000\u0001subject emailAddress\u0016${personal}\u0000`).toString('base64');
 
+const sshString = (value) => {
+  const bytes = Buffer.from(value);
+  const size = Buffer.alloc(4);
+  size.writeUInt32BE(bytes.length);
+  return Buffer.concat([size, bytes]);
+};
+
+const securityKeySignature = (application) => Buffer.concat([Buffer.from('SSHSIG'), Buffer.from([0, 0, 0, 1]),
+  sshString(Buffer.concat([sshString('sk-ssh-ed25519@openssh.com'), sshString(Buffer.alloc(32, 1)), sshString(application)])),
+  sshString('git'), sshString(''), sshString('sha512'), sshString('x')]).toString('base64');
+
 test('pre-push checks the addresses in S/MIME and PGP signatures', { skip }, (t) => {
   const { run } = setup(t);
   const smime = signedCommit(run, () => ['gpgsig -----BEGIN SIGNED MESSAGE-----', ` ${certificate()}`, ' -----END SIGNED MESSAGE-----']);
@@ -435,6 +446,11 @@ test('pre-push checks the key ID and the principals of an SSH certificate signat
     const commit = signedCommit(run, () => header);
     const pushed = run(['push', '-q', 'origin', `${commit}:refs/heads/${label}`]);
     assert.equal(pushed.status, 0, `${label}: ${pushed.stderr}`);
+  }
+  for (const [application, clean] of [['ssh:', true], [`ssh:${personal}`, false]]) {
+    const commit = signedCommit(run, () => ['gpgsig -----BEGIN SSH SIGNATURE-----', ` ${securityKeySignature(application)}`, ' -----END SSH SIGNATURE-----']);
+    const pushed = run(['push', '-q', 'origin', `${commit}:refs/heads/security-key-${clean}`]);
+    assert.equal(pushed.status === 0, clean, `${application}: ${pushed.stderr}`);
   }
   const empty = signedCommit(run, () => ['gpgsig -----BEGIN SSH SIGNATURE-----', ' -----END SSH SIGNATURE-----']);
   assert.notEqual(run(['push', '-q', 'origin', `${empty}:refs/heads/empty`]).status, 0);
