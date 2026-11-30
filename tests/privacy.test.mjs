@@ -422,14 +422,20 @@ test('pre-push checks the key ID and the principals of an SSH certificate signat
     ['crlf', personalArmor.map((line) => `${line}\r`)],
     ['open-block', [...personalArmor.slice(0, -1), cleanArmor[0].replace(/^gpgsig /, ' '), ...cleanArmor.slice(1)]],
     ['no-end', personalArmor.slice(0, -1)],
+    ['begin-suffix', personalArmor.map((line, index) => (index === 0 ? `${line} x` : line))],
     ['version-2', cleanArmor.map((line, index) => (index === 1 ? line.replace('U1NIU0lHAAAAAQ', 'U1NIU0lHAAAAAg') : line))],
   ]) {
     const commit = signedCommit(run, () => header);
     assert.notEqual(run(['push', '-q', 'origin', `${commit}:refs/heads/${label}`]).status, 0, label);
   }
-  const cleanCrlf = signedCommit(run, () => cleanArmor.map((line) => `${line}\r`));
-  const pushed = run(['push', '-q', 'origin', `${cleanCrlf}:refs/heads/clean-crlf`]);
-  assert.equal(pushed.status, 0, pushed.stderr);
+  for (const [label, header] of [
+    ['clean-crlf', cleanArmor.map((line) => `${line}\r`)],
+    ['clean-spaces', cleanArmor.map((line, index) => (index === 1 ? `${line}\t` : index === cleanArmor.length - 1 ? `${line} ` : line))],
+  ]) {
+    const commit = signedCommit(run, () => header);
+    const pushed = run(['push', '-q', 'origin', `${commit}:refs/heads/${label}`]);
+    assert.equal(pushed.status, 0, `${label}: ${pushed.stderr}`);
+  }
   const empty = signedCommit(run, () => ['gpgsig -----BEGIN SSH SIGNATURE-----', ' -----END SSH SIGNATURE-----']);
   assert.notEqual(run(['push', '-q', 'origin', `${empty}:refs/heads/empty`]).status, 0);
   assert.equal(run(['tag', '-a', 'notes', '-m', 'notes\n-----END SSH SIGNATURE-----']).status, 0);
