@@ -385,6 +385,7 @@ test('pre-push checks the key ID and the principals of an SSH certificate signat
     ['clean', true, ['-I', 'build', '-n', 'deploy', '-O', 'extension:login@github.com=a']],
     ['key-id', false, ['-I', personal, '-n', 'deploy']],
     ['principal', false, ['-I', 'build', '-n', `deploy,${personal}`]],
+    ['key-id-line', false, ['-I', `build\n${personal}`, '-n', 'deploy']],
   ]) {
     keygen('-t', 'ed25519', '-N', '', '-f', name);
     keygen('-s', 'ca', ...certificate, `${name}.pub`);
@@ -394,6 +395,8 @@ test('pre-push checks the key ID and the principals of an SSH certificate signat
     assert.equal(push.status === 0, clean, `${name}: ${push.stderr}`);
     run(['reset', '-q', '--hard', 'origin/main']);
   }
+  const empty = signedCommit(run, () => ['gpgsig -----BEGIN SSH SIGNATURE-----', ' -----END SSH SIGNATURE-----']);
+  assert.notEqual(run(['push', '-q', 'origin', `${empty}:refs/heads/empty`]).status, 0);
 });
 
 test('pre-push accepts a clean commit that is larger than a pipe buffer', { skip }, (t) => {
