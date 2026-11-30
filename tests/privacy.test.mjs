@@ -396,6 +396,13 @@ test('pre-push checks the key ID and the principals of an SSH certificate signat
     assert.equal(push.status === 0, clean, `${name}: ${push.stderr}`);
     run(['reset', '-q', '--hard', 'origin/main']);
   }
+  const signed = run(['-c', 'gpg.format=ssh', '-c', `user.signingKey=${path.join(keys, 'key-id-cert.pub')}`, 'commit', '-q', '-S', '--allow-empty', '-m', 'crlf']);
+  assert.equal(signed.status, 0, signed.stderr);
+  const lines = run(['cat-file', 'commit', 'HEAD']).stdout.split('\n');
+  const armor = lines.slice(lines.findIndex((line) => line.startsWith('gpgsig ')), lines.findIndex((line) => line.endsWith('-----END SSH SIGNATURE-----')) + 1);
+  run(['reset', '-q', '--hard', 'origin/main']);
+  const crlf = signedCommit(run, () => armor.map((line) => `${line}\r`));
+  assert.notEqual(run(['push', '-q', 'origin', `${crlf}:refs/heads/crlf`]).status, 0);
   const empty = signedCommit(run, () => ['gpgsig -----BEGIN SSH SIGNATURE-----', ' -----END SSH SIGNATURE-----']);
   assert.notEqual(run(['push', '-q', 'origin', `${empty}:refs/heads/empty`]).status, 0);
   assert.equal(run(['tag', '-a', 'notes', '-m', 'notes\n-----END SSH SIGNATURE-----']).status, 0);
