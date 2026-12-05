@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Runs only from the default branch. Imports are data; no upstream code runs here.
+// Imports are data; no upstream code runs here.
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { run } from './upstream.mjs';
@@ -32,7 +32,11 @@ export async function propose({ command, update }) {
       'Update the pinned sources and the files that Sentinel imports from them.\n\nReview the full diff, especially licenses, scripts and new skills. Approve workflow runs on this PR if GitHub requests it, resolve findings, and require all checks before marking it ready. No automatic merge or installation.'
       + (conflicts.length ? `\n\nThe upstream changes conflict with Sentinel edits in ${conflicts.map(file => `\`${file}\``).join(', ')}. Resolve the conflict markers, then run \`node tools/upstream.mjs --sync\`.` : '')]);
   } catch (error) {
-    if (!updateIsOpen()) command('git', ['push', `--force-with-lease=refs/heads/${branch}:${pushed}`, 'origin', `:refs/heads/${branch}`]);
+    try {
+      if (!updateIsOpen()) command('git', ['push', `--force-with-lease=refs/heads/${branch}:${pushed}`, 'origin', `:refs/heads/${branch}`]);
+    } catch (cleanup) {
+      throw new Error(`${error.message}; the update branch stays because its cleanup failed: ${cleanup.message}`);
+    }
     throw error;
   }
   return `Created draft update: ${url.trim()}`;

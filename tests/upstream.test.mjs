@@ -304,9 +304,29 @@ test('a failed draft leaves no update branch that stops the next run', async () 
   };
   await assert.rejects(propose({ command, update: () => f.invoke('update') }), /not permitted to create/);
   assert.equal(git(['ls-remote', '--heads', 'origin', 'refs/heads/codex/upstream-skills']).trim(), '');
-  git(['switch', 'main']); git(['branch', '-D', 'codex/upstream-skills']); git(['checkout', '--', '.']);
+  git(['switch', 'main']); git(['branch', '-D', 'codex/upstream-skills']);
   await assert.rejects(propose({ command, update: () => f.invoke('update') }), /not permitted to create/);
 }));
+
+test('a failed draft keeps the update branch when the PR state is open or unknown', async () => {
+  for (const [list, expected] of [['[{"number":3,"isCrossRepository":false}]', /Error: create failed$/], [null, /create failed.*rate limit/]]) {
+    let lists = 0, status = 0;
+    const calls = [];
+    const command = (name, args) => {
+      calls.push([name, ...args]);
+      if (name === 'git' && args[0] === 'status') return status++ ? ' M skills/a/SKILL.md\n' : '';
+      if (name === 'gh' && args[1] === 'list') {
+        if (lists++ === 0) return '[]';
+        if (list === null) throw new Error('rate limit');
+        return list;
+      }
+      if (name === 'gh' && args[1] === 'create') throw new Error('create failed');
+      return '';
+    };
+    await assert.rejects(propose({ command, update: async () => {} }), expected);
+    assert.ok(!calls.some(call => call.some(arg => String(arg).startsWith('--force-with-lease'))));
+  }
+});
 
 test('the bot opens a draft that names each merge conflict', async () => {
   let status = 0, body = '';
