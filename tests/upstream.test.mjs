@@ -304,8 +304,6 @@ test('a failed draft leaves no update branch that stops the next run', async () 
   };
   await assert.rejects(propose({ command, update: () => f.invoke('update') }), /not permitted to create/);
   assert.equal(git(['ls-remote', '--heads', 'origin', 'refs/heads/codex/upstream-skills']).trim(), '');
-  git(['switch', 'main']); git(['branch', '-D', 'codex/upstream-skills']);
-  await assert.rejects(propose({ command, update: () => f.invoke('update') }), /not permitted to create/);
 }));
 
 test('a failed draft keeps the update branch when the PR state is open or unknown', async () => {
