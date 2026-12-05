@@ -1,10 +1,10 @@
 {
   "version": 1,
   "inputs": {
-    "upstream/imports.json": "bd1d2b627bd6f47a4f06603d9c5b33aceade86507aa3bea29642c43d55e61ad5"
+    "upstream/imports.json": "7cb5d5a9d1fb85d1813839d70daed34237f687b4a9619a54e5ef512990c9f2ca"
   },
   "sources": {
-    "tstack": "11e37a74d0a6868c121cd0910ab2b3bd9873b92a",
+    "tstack": "680a65b151827c0844366a1aa03ef419d977dacf",
     "impeccable": "b49177d32788f2dc585c42831d845dacf1ebed2c",
     "frontend-design": "dbd4588f9e1033efb41dad4bef2f7947c8993d44",
     "pstack": "d42aff08aa58965d2735c4ead61a9af82b89d0d0"
@@ -34,8 +34,8 @@
     "skills/file-pr/SKILL.md": {
       "source": "tstack",
       "path": "skills/file-pr/SKILL.md",
-      "sha256": "174a7ae52e3b9d17f2bd0eaf0a11a89d744d1249164ecbdb0e642359eee75b1b",
-      "local": "bc3673dc7430b58756209e3ff1795ab26c8d5f113212e9c4fb03c806aab0fc50",
+      "sha256": "beb084001e3f6bc1d8679120f6c68ceac7794f8baa182a6a1301afb4675edf4a",
+      "local": "e8fa41e4ccc04d71ba317c586b5af8a1fc158d21ae3d656d5990e41085ef02fc",
       "executable": false
     },
     "skills/full-send/SKILL.md": {
@@ -67,8 +67,8 @@
     "skills/leaving-pr-comments/SKILL.md": {
       "source": "tstack",
       "path": "skills/leaving-pr-comments/SKILL.md",
-      "sha256": "1d110343022d0514c101dd942286cce10d6b9f5bd5b899f5a0530620d34cd295",
-      "local": "c2a1625661c38184946794f0eb420165ea958156a921f230fc15680c1726206e",
+      "sha256": "ea7bb2e542d7eff5e60c14d947ddab2cf3ddf58896a632f69ef4a52c938691fd",
+      "local": "1a247250f59865714ad6d0f2a96782ea7101046c7aa07e2075faf7d273d26eb4",
       "executable": false
     },
     "skills/leaving-pr-comments/agents/openai.yaml": {
