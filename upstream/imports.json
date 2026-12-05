@@ -44,7 +44,7 @@
       "id": "impeccable",
       "repository": "pbakaus/impeccable",
       "ref": "main",
-      "revision": "b49177d32788f2dc585c42831d845dacf1ebed2c",
+      "revision": "fd00b34ef636a3b69b82e500b18370664dc9274e",
       "paths": {
         ".agents/skills/impeccable/": "skills/impeccable/",
         "LICENSE": "skills/impeccable/LICENSE",
@@ -74,7 +74,7 @@
       "id": "pstack",
       "repository": "cursor/plugins",
       "ref": "main",
-      "revision": "d42aff08aa58965d2735c4ead61a9af82b89d0d0",
+      "revision": "a19705b938adff9da71d626b13e8c7901370f8ef",
       "paths": {
         "pstack/LICENSE": [
           "skills/technical-writing/LICENSE",
