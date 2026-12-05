@@ -288,6 +288,26 @@ test('bot publishes one real Git commit and proposes a draft without merging', a
   await assert.rejects(propose({ command, update: () => assert.fail('must not update') }), /branch already exists/);
 }));
 
+test('a failed draft leaves no update branch that stops the next run', async () => fixture(async f => {
+  const git = args => execFileSync('git', args, { cwd: f.root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  git(['init', '-b', 'main']); git(['config', 'user.name', 'Fixture']); git(['config', 'user.email', 'fixture@example.test']);
+  await f.invoke('sync');
+  git(['add', '.']); git(['commit', '-m', 'fixture']);
+  const remote = path.join(f.root, '.git', 'remote.git');
+  git(['init', '--bare', remote]); git(['remote', 'add', 'origin', remote]); git(['push', 'origin', 'main']);
+  const command = (name, args) => {
+    if (name === 'git') return git(args);
+    if (args[0] === 'pr' && args[1] === 'list') return '[]';
+    if (args[0] === 'pr' && args[1] === 'create') throw new Error('GitHub Actions is not permitted to create or approve pull requests');
+    if (args[0] === 'auth') return '';
+    throw new Error('Unexpected external command');
+  };
+  await assert.rejects(propose({ command, update: () => f.invoke('update') }), /not permitted to create/);
+  assert.equal(git(['ls-remote', '--heads', 'origin', 'refs/heads/codex/upstream-skills']).trim(), '');
+  git(['switch', 'main']); git(['branch', '-D', 'codex/upstream-skills']); git(['checkout', '--', '.']);
+  await assert.rejects(propose({ command, update: () => f.invoke('update') }), /not permitted to create/);
+}));
+
 test('the bot opens a draft that names each merge conflict', async () => {
   let status = 0, body = '';
   const command = (name, args) => {

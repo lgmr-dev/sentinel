@@ -7,12 +7,12 @@ import { run } from './upstream.mjs';
 export async function propose({ command, update }) {
   const branch = 'codex/upstream-skills';
   if (command('git', ['status', '--porcelain']).trim()) throw new Error('Update checkout must be clean');
-  const prs = JSON.parse(command('gh', ['pr', 'list', '--state', 'open', '--head', branch, '--json', 'number,isCrossRepository']));
-  if (prs.some(pr => pr.isCrossRepository === false)) return 'An upstream update PR is already open; leave it for review';
+  const updateIsOpen = () => JSON.parse(command('gh', ['pr', 'list', '--state', 'open', '--head', branch, '--json', 'number,isCrossRepository']))
+    .some(pr => pr.isCrossRepository === false);
+  if (updateIsOpen()) return 'An upstream update PR is already open; leave it for review';
   if (command('git', ['ls-remote', '--heads', 'origin', `refs/heads/${branch}`]).trim()) {
     throw new Error('Update branch already exists without an open PR; inspect it before retrying');
   }
-  // A merge conflict still gets a draft PR, so that a person resolves it there.
   let conflicts = [];
   try { await update(); } catch (error) { if (!error.conflicts) throw error; conflicts = error.conflicts; }
   const paths = command('git', ['status', '--porcelain', '--untracked-files=all']).trim();
@@ -24,10 +24,17 @@ export async function propose({ command, update }) {
     'Import the selected upstream files at their new revisions. Require review and all checks before merging.']);
   command('gh', ['auth', 'setup-git']);
   command('git', ['push', '--set-upstream', 'origin', `HEAD:refs/heads/${branch}`]);
-  const url = command('gh', ['pr', 'create', '--base', 'main', '--head', branch, '--draft',
-    '--title', 'chore(deps): update pinned upstream skills', '--body',
-    'Update the pinned sources and the files that Sentinel imports from them.\n\nReview the full diff, especially licenses, scripts and new skills. Approve workflow runs on this PR if GitHub requests it, resolve findings, and require all checks before marking it ready. No automatic merge or installation.'
-    + (conflicts.length ? `\n\nThe upstream changes conflict with Sentinel edits in ${conflicts.map(file => `\`${file}\``).join(', ')}. Resolve the conflict markers, then run \`node tools/upstream.mjs --sync\`.` : '')]);
+  const pushed = command('git', ['rev-parse', 'HEAD']).trim();
+  let url;
+  try {
+    url = command('gh', ['pr', 'create', '--base', 'main', '--head', branch, '--draft',
+      '--title', 'chore(deps): update pinned upstream skills', '--body',
+      'Update the pinned sources and the files that Sentinel imports from them.\n\nReview the full diff, especially licenses, scripts and new skills. Approve workflow runs on this PR if GitHub requests it, resolve findings, and require all checks before marking it ready. No automatic merge or installation.'
+      + (conflicts.length ? `\n\nThe upstream changes conflict with Sentinel edits in ${conflicts.map(file => `\`${file}\``).join(', ')}. Resolve the conflict markers, then run \`node tools/upstream.mjs --sync\`.` : '')]);
+  } catch (error) {
+    if (!updateIsOpen()) command('git', ['push', `--force-with-lease=refs/heads/${branch}:${pushed}`, 'origin', `:refs/heads/${branch}`]);
+    throw error;
+  }
   return `Created draft update: ${url.trim()}`;
 }
 
