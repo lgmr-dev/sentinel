@@ -324,7 +324,7 @@ test('a failed draft keeps the update branch when the PR state is open or unknow
       return '';
     };
     await assert.rejects(propose({ command, update: async () => {} }), expected);
-    assert.ok(!calls.some(call => call.some(arg => String(arg).startsWith('--force-with-lease'))));
+    assert.equal(calls.filter(call => call[0] === 'git' && call[1] === 'push').length, 1);
   }
 });
 
