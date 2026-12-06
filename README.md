@@ -179,11 +179,15 @@ it and stops before the merge.
 The `formal` profile holds `statechart`, for code where events can occur in
 many orders, such as locks, retries, queues and protocols. It checks a TLA+
 model with TLC and draws it as a Mermaid chart, with the shortest path to each
-state that breaks a rule.
+state that breaks a rule. It also draws the lemmas and the proof tree of a
+Lean 4 proof, and marks each gap.
 
-`statechart` needs Node 22.18 or later, Bun or Deno. On the first run, it
+`statechart` needs Node 22.18 or later, Bun or Deno. On native Windows, start
+`statechart.ts` with Node, as the skill tells. On the first TLA+ run, it
 installs Java and TLC with mise and needs the network. Set `TLA2TOOLS` and
-`JAVA` to use your own copies. It does not run on Windows outside WSL.
+`JAVA` to use your own copies. For Lean 4, it accepts only Lean v4.34.1. It
+uses `LEAN_SYSROOT` or else the `lean` on the `PATH`, and when it finds
+neither, it installs Lean with mise on Linux and macOS.
 
 The `ops` profile holds two skills that ship scripts. Both need Node 22 or
 later. Copy the script into the repository, so that CI runs the same file.

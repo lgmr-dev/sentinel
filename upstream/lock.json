@@ -1,13 +1,13 @@
 {
   "version": 1,
   "inputs": {
-    "upstream/imports.json": "7cb5d5a9d1fb85d1813839d70daed34237f687b4a9619a54e5ef512990c9f2ca"
+    "upstream/imports.json": "4a4ec475f4c9075846d64607630fc36fa630c9d1d20d2a592b3f7e5e35b88869"
   },
   "sources": {
     "tstack": "680a65b151827c0844366a1aa03ef419d977dacf",
-    "impeccable": "b49177d32788f2dc585c42831d845dacf1ebed2c",
+    "impeccable": "fd00b34ef636a3b69b82e500b18370664dc9274e",
     "frontend-design": "dbd4588f9e1033efb41dad4bef2f7947c8993d44",
-    "pstack": "d42aff08aa58965d2735c4ead61a9af82b89d0d0"
+    "pstack": "a19705b938adff9da71d626b13e8c7901370f8ef"
   },
   "files": {
     "skills/babysit-pr/SKILL.md": {
@@ -155,8 +155,8 @@
     "skills/impeccable/SKILL.md": {
       "source": "impeccable",
       "path": ".agents/skills/impeccable/SKILL.md",
-      "sha256": "dc7c49c1ad645d0ab8737e852419bba0a9db27cdceebad3630e88d5f772813be",
-      "local": "6f233ae90329a55945d1ac51049e550bed7351ac32937c594e9edc320f868461",
+      "sha256": "7c06f7835f0aecb31f5a76e80d33db2703679c44e4a93fdf3af6d180f2b7465a",
+      "local": "3f67b7e66bb9429d1ca2d97b96b2f060571862f92854136232aae880f16db574",
       "executable": false
     },
     "skills/impeccable/agents/impeccable_asset_producer.toml": {
@@ -222,13 +222,13 @@
     "skills/impeccable/reference/audit.md": {
       "source": "impeccable",
       "path": ".agents/skills/impeccable/reference/audit.md",
-      "sha256": "cada7b42d1f5baa6d6306c68b476107fec119519f657a78687ab33ceab40afd9",
+      "sha256": "01dd616064fc52ec9a6ff466c2505a0ca53fd52eddcd2c52e7045eb9c00713c2",
       "executable": false
     },
     "skills/impeccable/reference/audit.native.md": {
       "source": "impeccable",
       "path": ".agents/skills/impeccable/reference/audit.native.md",
-      "sha256": "d57cb8a44fecd48fe60b47ea6b96c6d8f818a440bed7498317f9c716b1b1f424",
+      "sha256": "03680c420e8398808fb36dc4f89fab408819f3721bf70868a1ccf75a75c055d9",
       "executable": false
     },
     "skills/impeccable/reference/bolder.md": {
@@ -276,7 +276,7 @@
     "skills/impeccable/reference/critique.md": {
       "source": "impeccable",
       "path": ".agents/skills/impeccable/reference/critique.md",
-      "sha256": "163c25507e9cea6dbef893be9e35db0ee9de0cbc092bb82d589a54313a12b4af",
+      "sha256": "65e6536046b302562d1ba53722589845052e5ecff503aa5a1e3fb07716f38c97",
       "executable": false
     },
     "skills/impeccable/reference/degraded/asset-producer.md": {
@@ -342,13 +342,13 @@
     "skills/impeccable/reference/foundations.md": {
       "source": "impeccable",
       "path": ".agents/skills/impeccable/reference/foundations.md",
-      "sha256": "0d39efab1603887e258c982cc979861e8dcf25b306d2fa74bd4c847886b41d56",
+      "sha256": "e62d83583a2e5e6b2a5fcb786faacddc938e8a13587774efc731d03c1d2fb1c0",
       "executable": false
     },
     "skills/impeccable/reference/generate.md": {
       "source": "impeccable",
       "path": ".agents/skills/impeccable/reference/generate.md",
-      "sha256": "11385badfb532196cec249e73bac2b7f58ada033ed8c4b02b9f0d64ddb46f0dc",
+      "sha256": "0a91b6c22ec59bfd5c8372199f1113e7481b56e7acaa51b1bce74aa091d9e111",
       "executable": false
     },
     "skills/impeccable/reference/harden.md": {
@@ -366,7 +366,7 @@
     "skills/impeccable/reference/init.md": {
       "source": "impeccable",
       "path": ".agents/skills/impeccable/reference/init.md",
-      "sha256": "f9cd7a947da13204bfce91bfa8721c7804fc56d71d9644c64d5907908fe42a9c",
+      "sha256": "9716ac531cd057fcfb2a5a131b8649c9b32bca6781e8951d4e863c18c811f45e",
       "executable": false
     },
     "skills/impeccable/reference/ios.md": {
@@ -390,7 +390,7 @@
     "skills/impeccable/reference/live.md": {
       "source": "impeccable",
       "path": ".agents/skills/impeccable/reference/live.md",
-      "sha256": "35fd2d61a942557e15c3f098b5ee0b9eae724b82d7312e22dbe0fbb2b453ad1b",
+      "sha256": "2f8a2d8b31f56506cf56156d7ac0d17d620d8af831fab9fc100f0fee69567a7d",
       "executable": false
     },
     "skills/impeccable/reference/mode-operate.md": {
@@ -414,13 +414,13 @@
     "skills/impeccable/reference/new-work-comp.md": {
       "source": "impeccable",
       "path": ".agents/skills/impeccable/reference/new-work-comp.md",
-      "sha256": "4994bf8c6a74c623aeddd8b540e6278ffba5a35b6229d25fd4525aee30a29e1e",
+      "sha256": "77fd20eb13d49dd72fec28f3b1bb38a2bcac926bba1cdb6e84c3b2e26ed7a93e",
       "executable": false
     },
     "skills/impeccable/reference/new-work-world.md": {
       "source": "impeccable",
       "path": ".agents/skills/impeccable/reference/new-work-world.md",
-      "sha256": "a0ca7486961f8154141c0382474f47b57d93a2c98a063ececdd6de72c4de946f",
+      "sha256": "08cd6e82acda3d0045e3afbcba48b6226a3a250aaa0f61cafad2ef6c2ac6d950",
       "executable": false
     },
     "skills/impeccable/reference/new-work.md": {
@@ -498,7 +498,7 @@
     "skills/impeccable/scripts/VERSION": {
       "source": "impeccable",
       "path": ".agents/skills/impeccable/scripts/VERSION",
-      "sha256": "246a6387221ae9ed8e7b362df6959a816c0a2a1e8f98481beec0cecfe3976486",
+      "sha256": "ad293b715e631d84895611a4991dfa1d0f824c1ed575cf93edb6a51492ed9e69",
       "executable": false
     },
     "skills/impeccable/scripts/command-metadata.json": {
@@ -522,19 +522,19 @@
     "skills/impeccable/scripts/engine-checksums.txt": {
       "source": "impeccable",
       "path": ".agents/skills/impeccable/scripts/engine-checksums.txt",
-      "sha256": "1c5f99b7551d026f9aeccc4e34bf082ce0da663a6e0c790912b6bb3d8f3c9d19",
+      "sha256": "343d11ab21d990cb0948efb1d7cafc97c6438bc748a9bc95a917504a7baea4d1",
       "executable": false
     },
     "skills/impeccable/scripts/impeccable": {
       "source": "impeccable",
       "path": ".agents/skills/impeccable/scripts/impeccable",
-      "sha256": "9a82c1d8a5fc34b0edb3040cf25098c7c5a662e703118e99f96bacd543ed6d68",
+      "sha256": "44bfbfffee8c455dbae7da8190c1199efa509f4589461077e5d3138a5f46fb14",
       "executable": true
     },
     "skills/impeccable/scripts/impeccable.cmd": {
       "source": "impeccable",
       "path": ".agents/skills/impeccable/scripts/impeccable.cmd",
-      "sha256": "d779a2f3ad945568f4c9265d9a282578721fa6755fae3b83bb7ffd2752b58eb2",
+      "sha256": "aa32891384e8f551b63f445ba539eeb58502f7a7394d37b81ff884d997c0f1db",
       "executable": false
     },
     "skills/impeccable/scripts/live-browser-dom.js": {
@@ -558,7 +558,7 @@
     "skills/impeccable/scripts/live-browser.js": {
       "source": "impeccable",
       "path": ".agents/skills/impeccable/scripts/live-browser.js",
-      "sha256": "994b06b63602c99d87206cfd9184a6f40bc7fc7881e92fc652c9eee0c055a36d",
+      "sha256": "a106fe7b4bb4e24667f9a7d1eabd78b54bf3ce90c9932be93f38078236bb0959",
       "executable": false
     },
     "skills/impeccable/scripts/modern-screenshot.umd.js": {
@@ -619,14 +619,14 @@
     "skills/statechart/SKILL.md": {
       "source": "pstack",
       "path": "pstack/skills/statechart/SKILL.md",
-      "sha256": "ca7b3e43b1ddc4fb2425a33960f9390357323a869e1d921b6e2aff4f3004d55e",
-      "local": "4383811d2175f2c1f81ad618009d0d0f13ee2ae4c3b878e3aea34c7616396727",
+      "sha256": "2797da48cd8378b4667fca315d535f21340872763934db950b120ebb578f9e47",
+      "local": "082022880608e464e38c979800546c9f80a3fc767dba9858beb2836fb51f5b05",
       "executable": false
     },
     "skills/statechart/references/render.md": {
       "source": "pstack",
       "path": "pstack/skills/statechart/references/render.md",
-      "sha256": "8cca446eb0c8f87f2ef7b97c4b149f59aacdc153134b4217c4bcde09b10ac3c4",
+      "sha256": "bc96fbf39d013fd8f580fba0a3a4edd49e939bf7e9c03f4f045cb6d13d897f84",
       "executable": false
     },
     "skills/statechart/scripts/backends/cfg.ts": {
@@ -767,6 +767,138 @@
       "sha256": "defac41e4cbfca3044c5078c544a0667f857a610c500c5ec96cb3bfaeec7120b",
       "executable": false
     },
+    "skills/statechart/scripts/lean/Extract.lean": {
+      "source": "pstack",
+      "path": "pstack/skills/statechart/scripts/lean/Extract.lean",
+      "sha256": "61facbc8670af16694ce8ebdf46d1952f2cc17ccb21fcbdda7bb913f638a973e",
+      "executable": false
+    },
+    "skills/statechart/scripts/lean/backends/lemma-chart.ts": {
+      "source": "pstack",
+      "path": "pstack/skills/statechart/scripts/lean/backends/lemma-chart.ts",
+      "sha256": "c90c125007747336a47c49c5c07fdbb414fd77773d7f58f1d526fd92a05472e4",
+      "executable": false
+    },
+    "skills/statechart/scripts/lean/backends/mermaid.ts": {
+      "source": "pstack",
+      "path": "pstack/skills/statechart/scripts/lean/backends/mermaid.ts",
+      "sha256": "d199fc34b2d7fe880ccccdfb19c2a27808d9cbbaf9300b5ae84034f369d70e7d",
+      "executable": false
+    },
+    "skills/statechart/scripts/lean/backends/proof-chart.ts": {
+      "source": "pstack",
+      "path": "pstack/skills/statechart/scripts/lean/backends/proof-chart.ts",
+      "sha256": "e6655614a47d6319579588899daa59ebb45806721e0d04504b26e12d276de9f3",
+      "executable": false
+    },
+    "skills/statechart/scripts/lean/backends/report.ts": {
+      "source": "pstack",
+      "path": "pstack/skills/statechart/scripts/lean/backends/report.ts",
+      "sha256": "794fc1df2b7321d6d8f3c3e3879f84b50c29fffbdc7018c91a611d7508fa05c2",
+      "executable": false
+    },
+    "skills/statechart/scripts/lean/frontends/facts.ts": {
+      "source": "pstack",
+      "path": "pstack/skills/statechart/scripts/lean/frontends/facts.ts",
+      "sha256": "cbeff21342242e5ed0f714e5c3c930ca3dcf40513bdf89bd1b0fa9f5eb505759",
+      "executable": false
+    },
+    "skills/statechart/scripts/lean/frontends/view.ts": {
+      "source": "pstack",
+      "path": "pstack/skills/statechart/scripts/lean/frontends/view.ts",
+      "sha256": "deaaf238594b757b95ecf1632411b4b61bf6a34e78421535e839a9fe718e8260",
+      "executable": false
+    },
+    "skills/statechart/scripts/lean/ir.ts": {
+      "source": "pstack",
+      "path": "pstack/skills/statechart/scripts/lean/ir.ts",
+      "sha256": "98cd1b1ee803e6ff91610e630dd371330571664ae2053c64cf932b6dd84a0503",
+      "executable": false
+    },
+    "skills/statechart/scripts/lean/passes/attribute.ts": {
+      "source": "pstack",
+      "path": "pstack/skills/statechart/scripts/lean/passes/attribute.ts",
+      "sha256": "dbe3315db2d3dcb32998dbed0cfeec6bc5360b55dbc3e4fee4c5f12e079176ab",
+      "executable": false
+    },
+    "skills/statechart/scripts/lean/passes/blocks.ts": {
+      "source": "pstack",
+      "path": "pstack/skills/statechart/scripts/lean/passes/blocks.ts",
+      "sha256": "109a3e45ee6f27f986e55ac327a47939615c67b55f8ee4ff9ab7850b58ebfe99",
+      "executable": false
+    },
+    "skills/statechart/scripts/lean/passes/budget.ts": {
+      "source": "pstack",
+      "path": "pstack/skills/statechart/scripts/lean/passes/budget.ts",
+      "sha256": "49869391e08720abb1e75e5dc8ebf1fe83ed83f80d8810d8b6628d10f27cfae9",
+      "executable": false
+    },
+    "skills/statechart/scripts/lean/passes/check.ts": {
+      "source": "pstack",
+      "path": "pstack/skills/statechart/scripts/lean/passes/check.ts",
+      "sha256": "89cae883e2e5592abfff145ad1286c12953d7a5476eb68da747c7fc4d7fc0ace",
+      "executable": false
+    },
+    "skills/statechart/scripts/lean/passes/contract.ts": {
+      "source": "pstack",
+      "path": "pstack/skills/statechart/scripts/lean/passes/contract.ts",
+      "sha256": "f5ff285e501409e3e7f9b2e36d6ff275e2e2bc2b9f856a9367adf684e0c27911",
+      "executable": false
+    },
+    "skills/statechart/scripts/lean/passes/fold.ts": {
+      "source": "pstack",
+      "path": "pstack/skills/statechart/scripts/lean/passes/fold.ts",
+      "sha256": "02ad1e9839a7b8cd531311ff4354a63b47537682d9ab142aa010bcc4579ca907",
+      "executable": false
+    },
+    "skills/statechart/scripts/lean/passes/inline.ts": {
+      "source": "pstack",
+      "path": "pstack/skills/statechart/scripts/lean/passes/inline.ts",
+      "sha256": "bbf380d3d6808c8cb728c4f42cfbd8418514903f656916d8ad7a2f01d53d6ba0",
+      "executable": false
+    },
+    "skills/statechart/scripts/lean/passes/mark.ts": {
+      "source": "pstack",
+      "path": "pstack/skills/statechart/scripts/lean/passes/mark.ts",
+      "sha256": "4516f74b77b0881d1c835daa1d963d8524d270e38c00da0741479d9b0e991a45",
+      "executable": false
+    },
+    "skills/statechart/scripts/lean/passes/reduce.ts": {
+      "source": "pstack",
+      "path": "pstack/skills/statechart/scripts/lean/passes/reduce.ts",
+      "sha256": "ad0c7405e9362ddc32d609fcefbc290270046bcf693f022ab9e419221de16151",
+      "executable": false
+    },
+    "skills/statechart/scripts/lean/passes/trust.ts": {
+      "source": "pstack",
+      "path": "pstack/skills/statechart/scripts/lean/passes/trust.ts",
+      "sha256": "ca1796c6b94d6ab25025d0b27ea4944973ec24ad4a594fb80a20e507097d848c",
+      "executable": false
+    },
+    "skills/statechart/scripts/lean/passes/view-lemmas.ts": {
+      "source": "pstack",
+      "path": "pstack/skills/statechart/scripts/lean/passes/view-lemmas.ts",
+      "sha256": "c119f8fcc76dfcf8e0fae348abd44772dd37fdbab710d86725b6eec9a49310f8",
+      "executable": false
+    },
+    "skills/statechart/scripts/lean/pipeline.ts": {
+      "source": "pstack",
+      "path": "pstack/skills/statechart/scripts/lean/pipeline.ts",
+      "sha256": "d52436adf46a06c01d14e587a5ef1b2067647927415f82726fb4e6ad44791a2e",
+      "executable": false
+    },
+    "skills/statechart/scripts/lean/run.ts": {
+      "source": "pstack",
+      "path": "pstack/skills/statechart/scripts/lean/run.ts",
+      "sha256": "ae42db5267daf109f64c73908bcec379908582862091a34273324303cf148257",
+      "executable": false
+    },
+    "skills/statechart/scripts/lean/toolchain.ts": {
+      "source": "pstack",
+      "path": "pstack/skills/statechart/scripts/lean/toolchain.ts",
+      "sha256": "765eb8738cd597b8b07618d121677e96729ccfdb7b9b8e182f0caacfc9add65d",
+      "executable": false
+    },
     "skills/statechart/scripts/kill.ts": {
       "source": "pstack",
       "path": "pstack/skills/statechart/scripts/kill.ts",
@@ -800,7 +932,7 @@
     "skills/statechart/scripts/statechart.ts": {
       "source": "pstack",
       "path": "pstack/skills/statechart/scripts/statechart.ts",
-      "sha256": "5d5feff7d78204c828a8e30d531d23419234a81a7149dc3e48efb08dd770d6c1",
+      "sha256": "52c00116bfb1a956882f00923c14c88c560a0fb6989953da746447cae25649a6",
       "executable": false
     },
     "skills/statechart/scripts/tsconfig.json": {
@@ -812,7 +944,7 @@
     "skills/statechart/scripts/worker.ts": {
       "source": "pstack",
       "path": "pstack/skills/statechart/scripts/worker.ts",
-      "sha256": "1f18ed5ef806982e05e8a40fc217e88257700b28b63cb4acbd647872f85f782b",
+      "sha256": "9a2ef071a41d68a93d67b4723558307d09bfbf9ff7c17591d5d797710a589f58",
       "executable": false
     }
   }
