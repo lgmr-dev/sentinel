@@ -89,6 +89,7 @@
         "pstack/skills/statechart/scripts/passes/": "skills/statechart/scripts/passes/",
         "pstack/skills/statechart/scripts/ir.ts": "skills/statechart/scripts/ir.ts",
         "pstack/skills/statechart/scripts/janitor.ts": "skills/statechart/scripts/janitor.ts",
+        "pstack/skills/statechart/scripts/lean/": "skills/statechart/scripts/lean/",
         "pstack/skills/statechart/scripts/kill.ts": "skills/statechart/scripts/kill.ts",
         "pstack/skills/statechart/scripts/package.json": "skills/statechart/scripts/package.json",
         "pstack/skills/statechart/scripts/pipeline.ts": "skills/statechart/scripts/pipeline.ts",

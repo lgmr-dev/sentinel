@@ -1,11 +1,6 @@
 ---
 name: statechart
-<<<<<<< local
-description: "Use when the user asks to draw a state chart, to check a state machine or a TLA+ model, or to find each order of events that breaks a rule. Checks the model with TLC and draws it as a Mermaid statechart, with the shortest path to each state that breaks a rule."
-=======
-description: "Check a TLA+ model with TLC or a Lean 4 proof and draw it as Mermaid. Report shortest bug paths for TLA+, and plain-English lemma graphs, proof trees, gaps, failing steps, native code, and custom axioms for Lean 4. Use for /statechart."
-disable-model-invocation: true
->>>>>>> upstream
+description: "Use when the user asks to draw a state chart, to check a state machine, a TLA+ model or a Lean 4 proof, or to find each order of events that breaks a rule. Checks a TLA+ model with TLC and draws the shortest path to each state that breaks a rule. Draws the lemmas and the proof tree of a Lean 4 proof, with each gap."
 ---
 
 # Statechart
@@ -139,8 +134,4 @@ Give the operator each chart, its Mermaid text, and the command to regenerate th
 - For TLA+, add one line per bug with the rule, the operator's sentence for that rule, and the numbered path from `report.md`. State what the model leaves out and any steps hidden by `--view`.
 - For Lean 4, lead with the plain-English lemma chart `lemmas.mmd` and include `proof.mmd` as an optional drill-down. List each unproven path and the exit verdict from `report.md`, and note any supporting lemmas hidden by `--view`.
 
-<<<<<<< local
-When the model describes code, replay each bug path against the real code, as a test or a live repro, one step for each action. If a bug does not occur, think that the model is wrong until you show that it is not. When the replay shows the bug, report a bug in the code. An INVARIANT in the model of the repository is a rule that the code must keep. Do not call it a decision for the user, unless the user or a document says that the rule changed.
-=======
-When a TLA+ model describes code, replay each bug path against the real code as a test or live repro, one step per action. If a bug does not occur, treat the model as wrong until you prove otherwise.
->>>>>>> upstream
+When a TLA+ model describes code, replay each bug path against the real code as a test or live repro, one step per action. If a bug does not occur, treat the model as wrong until you prove otherwise. When the replay shows the bug, report a bug in the code. An INVARIANT in the model of the repository is a rule that the code must keep. Do not call it a decision for the user, unless the user or a document says that the rule changed.
