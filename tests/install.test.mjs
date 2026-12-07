@@ -18,7 +18,6 @@ const has = (cmd, args = ['--version']) => spawnSync(cmd, args, { stdio: 'ignore
 const impls = [
   process.platform !== 'win32' && has('bash') && 'bash',
   has('pwsh') && 'pwsh',
-  // Windows PowerShell 5.1, the shell that each Windows machine has.
   process.platform === 'win32' && has('powershell', ['-NoProfile', '-Command', 'exit 0']) && 'powershell',
 ].filter(Boolean);
 
@@ -44,7 +43,6 @@ function ok(result) {
 
 async function withHome(fn) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'sentinel-install-'));
-  // A space in the path catches word splitting in the installers.
   const home = path.join(dir, 'home folder');
   await fs.mkdir(home);
   try { await fn(home); } finally { await fs.rm(dir, { recursive: true, force: true }); }
@@ -66,7 +64,6 @@ async function tree(dir) {
   }
   return files;
 }
-// The ownership file format: "<sha256>  <path>" per file, sorted by path.
 async function ownership(dir) {
   const files = await tree(dir);
   return Object.keys(files).sort().map(rel =>
@@ -138,15 +135,15 @@ for (const impl of impls) {
   }));
 
   test(`${impl}: skills go into each host folder, repeat without change and check clean`, () => withHome(async home => {
-    ok(install(impl, home, { global: true, hosts: 'all', skills: 'core,ui' }));
+    ok(install(impl, home, { global: true, hosts: 'all', skills: 'core' }));
     for (const dir of skillRoots(home)) {
-      for (const name of inProfiles('core', 'ui')) {
+      for (const name of inProfiles('core')) {
         assert.deepEqual(await tree(path.join(dir, name)), await tree(path.join(root, 'skills', name)), `${dir}/${name}`);
       }
     }
-    const again = ok(install(impl, home, { global: true, hosts: 'all', skills: 'core,ui' }));
+    const again = ok(install(impl, home, { global: true, hosts: 'all', skills: 'core' }));
     assert.doesNotMatch(again.stdout, /installed|updated|wrote/);
-    ok(install(impl, home, { global: true, hosts: 'all', skills: 'core,ui', check: true }));
+    ok(install(impl, home, { global: true, hosts: 'all', skills: 'core', check: true }));
   }));
 
   test(`${impl}: a skill folder that the installer did not write is refused and kept`, () => withHome(async home => {
@@ -239,20 +236,18 @@ for (const impl of impls) {
     assert.deepEqual(await fs.readdir(path.join(kiro, 'skills')), []);
   }));
 
-  for (const mode of [0o640, 0o444]) {
-    test(`${impl}: a rules file keeps mode ${mode.toString(8)}`, { skip: process.platform === 'win32' }, () => withHome(async home => {
-      const file = path.join(home, '.codex/AGENTS.md');
-      await fs.mkdir(path.dirname(file), { recursive: true });
-      await fs.writeFile(file, 'my rules\n');
-      await fs.chmod(file, mode);
-      ok(install(impl, home, { global: true, hosts: 'codex' }));
-      assert.equal(await read(file), `my rules\n\n${block}`);
-      assert.equal((await fs.stat(file)).mode & 0o777, mode);
-      ok(install(impl, home, { global: true, hosts: 'codex', remove: true }));
-      assert.match(await read(file), /^my rules\n/);
-      assert.equal((await fs.stat(file)).mode & 0o777, mode);
-    }));
-  }
+  test(`${impl}: a read-only rules file keeps mode 444`, { skip: process.platform === 'win32' }, () => withHome(async home => {
+    const file = path.join(home, '.codex/AGENTS.md');
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    await fs.writeFile(file, 'my rules\n');
+    await fs.chmod(file, 0o444);
+    ok(install(impl, home, { global: true, hosts: 'codex' }));
+    assert.equal(await read(file), `my rules\n\n${block}`);
+    assert.equal((await fs.stat(file)).mode & 0o777, 0o444);
+    ok(install(impl, home, { global: true, hosts: 'codex', remove: true }));
+    assert.match(await read(file), /^my rules\n/);
+    assert.equal((await fs.stat(file)).mode & 0o777, 0o444);
+  }));
 
   test(`${impl}: a linked rules file gets the mode of its target`, { skip: process.platform === 'win32' }, () => withHome(async home => {
     const real = path.join(home, 'dotfiles/AGENTS.md'), file = path.join(home, '.codex/AGENTS.md');

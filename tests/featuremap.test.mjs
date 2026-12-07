@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import { readFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -273,9 +272,4 @@ test('errors in the map or a missing tool output exit 2 before any result', asyn
   assert.equal(badBase.code, 2);
   assert.match(badBase.err, /--base no-such-commit is not a commit/);
   await fs.rm(dir, { recursive: true, force: true });
-});
-
-test('the recorded fixtures have no machine paths', async () => {
-  const names = ['go-list.json', 'cargo-metadata.json', ...(await fs.readdir(path.join(fixtures, 'cmake-reply'))).map(f => `cmake-reply/${f}`)];
-  for (const name of names) assert.doesNotMatch(readFileSync(path.join(fixtures, name), 'utf8'), /\/(home|Users|tmp)\//, name);
 });

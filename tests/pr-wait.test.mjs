@@ -8,10 +8,6 @@ import test from 'node:test';
 
 const script = fileURLToPath(new URL('../skills/babysit-pr/scripts/pr-wait', import.meta.url));
 const python = process.platform === 'win32' ? 'python' : 'python3';
-// Run pr-wait with a fake gh program, so that pr-wait decodes the output of a
-// real process. The PR JSON holds an emoji, and each poll fails with a
-// transient error that holds another emoji. A Windows code page cannot decode
-// either emoji correctly.
 const runner = `
 import importlib.machinery, importlib.util, pathlib, subprocess, sys
 loader = importlib.machinery.SourceFileLoader("pr_wait", sys.argv[1])
@@ -30,20 +26,28 @@ sys.argv = ["pr-wait", "1", "--repo", "o/r", "--interval", "5"]
 m.main()
 `;
 
-// Answer each gh call from a fake GitHub. The PR JSON comes from a file that
-// the test changes. One check, named ci, passes.
 const readyRunner = `
-import importlib.machinery, importlib.util, pathlib, subprocess, sys
+import importlib.machinery, importlib.util, json, pathlib, subprocess, sys, time
 loader = importlib.machinery.SourceFileLoader("pr_wait", sys.argv[1])
 m = importlib.util.module_from_spec(importlib.util.spec_from_loader("pr_wait", loader))
 loader.exec_module(m)
 m.STATE_DIR = pathlib.Path(sys.argv[2])
+real_sleep = time.sleep
+time.sleep = lambda seconds: real_sleep(min(seconds, 0.1))
 PR_FILE = pathlib.Path(sys.argv[3])
+def whole_pr():
+    while True:
+        text = PR_FILE.read_text()
+        try:
+            json.loads(text)
+            return text
+        except ValueError:
+            real_sleep(0.01)
 def run(cmd, **kwargs):
     args = cmd[1:]
     out = ""
     if args[:2] == ["api", "graphql"]:
-        out = PR_FILE.read_text()
+        out = whole_pr()
     elif args[:2] == ["pr", "checks"]:
         out = '[{"name": "ci", "bucket": "pass", "link": "https://example.test/ci", "description": ""}]'
     elif args[:2] == ["pr", "view"]:
@@ -59,11 +63,9 @@ m.main()
 test('ready waits for each requested review, and a bot reviewer needs no special name', async () => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'sentinel-pr-wait-'));
   const state = path.join(dir, 'state'), prFile = path.join(dir, 'pr.json');
-  // A state file from an earlier watcher, so that pr-wait reports events at once.
   await fs.mkdir(state);
   await fs.writeFile(path.join(state, 'o__r__1.json'), '{"reported": [], "base_oid": null, "merge_state": null}');
   const head = 'a'.repeat(40), bot = { __typename: 'Bot', login: 'review-bot' };
-  // GitHub counts the open review requests of people, teams and bots alike.
   const pr = (requests, reviews) => JSON.stringify({ data: { viewer: { login: 'me' }, repository: { pullRequest: {
     url: 'https://example.test/pull/1', state: 'OPEN', headRefOid: head, baseRefName: 'main', mergeStateStatus: 'CLEAN',
     author: { login: 'me' }, baseRef: { target: { oid: 'b'.repeat(40) } }, comments: { nodes: [] },
@@ -82,7 +84,6 @@ test('ready waits for each requested review, and a bot reviewer needs no special
     }, 100);
   });
   try {
-    // Checks are green, but the bot has not reviewed: no ready line.
     await until(/checks finished on aaaaaaa: .*waiting for 1 requested review;/, 30000);
     assert.doesNotMatch(stdout, /ready on/);
     await fs.writeFile(prFile, pr(0, [{ id: 'r1', url: 'https://example.test/r1', state: 'COMMENTED', body: 'Looks fine.',
