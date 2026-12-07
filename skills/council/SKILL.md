@@ -98,6 +98,9 @@ instructions mark a delegate as non-blocking, do not wait for it; treat a
 late result as feedback and do not record its score.
 
 For a code review, ask each delegate for a score out of 10.
+Tell code-review delegates not to deduct points for missing permanent tests on
+narrow fixes, UI polish, or exotic edges when the author provides verification
+proof, and to flag low-value or redundant new tests in the diff.
 Count each full review pass as one round.
 A fresh review after fixes starts a new round.
 
@@ -130,6 +133,7 @@ in their instructions. When the limit ends, report the open findings and let
 the user decide.
 
 Do not let repeated reviews result in scope creep. It is your job to fight to
+<<<<<<< local
 keep scope limited.
 
 ## Design mode
@@ -156,3 +160,7 @@ approach, or says "arena".
 6. Show the criteria, the scores, the plan that you took as the base, the
    merged plan with the source of each part, and the parts that you rejected.
    Build it only when the user asks.
+=======
+keep scope limited. Never add tests or extract helpers solely to satisfy
+optional nits or chase a higher score once real bugs are fixed.
+>>>>>>> upstream
