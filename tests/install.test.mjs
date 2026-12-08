@@ -76,9 +76,10 @@ const globalFiles = home => [
 ].map(file => path.join(home, file));
 
 for (const impl of impls) {
-  test(`${impl}: global install writes each host file`, () => withHome(async home => {
+  test(`${impl}: global install writes each host file and checks clean`, () => withHome(async home => {
     ok(install(impl, home, { global: true, hosts: 'all' }));
     for (const file of globalFiles(home)) assert.equal(await read(file), block, file);
+    ok(install(impl, home, { global: true, hosts: 'all', check: true }));
   }));
 
   test(`${impl}: an old block is replaced in place and user text stays`, () => withHome(async home => {
@@ -321,14 +322,16 @@ test('at least one installer runs on this platform', () => assert.ok(impls.lengt
 
 test('two installers write the same ownership files', { skip: impls.length < 2 }, () => withHome(async home => {
   const [first, second] = impls;
-  const opts = { global: true, hosts: 'claude', skills: 'core,ui' };
+  const opts = { global: true, hosts: 'all', skills: 'core,ui' };
   ok(install(first, home, opts));
   ok(install(second, home, { ...opts, check: true }));
-  const skills = path.join(home, '.claude/skills'), marker = path.join(skills, 'impeccable/.sentinel-owned');
-  const firstTree = await tree(skills), firstMarker = await read(marker);
-  await fs.rm(skills, { recursive: true });
+  const roots = skillRoots(home), marker = path.join(home, '.claude/skills/impeccable/.sentinel-owned');
+  const firstTrees = await Promise.all(roots.map(dir => tree(dir))), firstMarker = await read(marker);
+  for (const dir of roots) await fs.rm(dir, { recursive: true });
   ok(install(second, home, opts));
-  assert.deepEqual(await tree(skills), firstTree);
-  for (const name of inProfiles('core', 'ui')) assert.deepEqual(await tree(path.join(skills, name)), await tree(path.join(root, 'skills', name)), name);
+  assert.deepEqual(await Promise.all(roots.map(dir => tree(dir))), firstTrees);
+  for (const dir of roots) {
+    for (const name of inProfiles('core', 'ui')) assert.deepEqual(await tree(path.join(dir, name)), await tree(path.join(root, 'skills', name)), `${dir}/${name}`);
+  }
   assert.equal(await read(marker), firstMarker);
 }));
