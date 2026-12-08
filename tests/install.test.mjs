@@ -325,13 +325,20 @@ test('two installers write the same ownership files', { skip: impls.length < 2 }
   const opts = { global: true, hosts: 'all', skills: 'core,ui' };
   ok(install(first, home, opts));
   ok(install(second, home, { ...opts, check: true }));
-  const roots = skillRoots(home), marker = path.join(home, '.claude/skills/impeccable/.sentinel-owned');
-  const firstTrees = await Promise.all(roots.map(dir => tree(dir))), firstMarker = await read(marker);
+  const roots = skillRoots(home);
+  const matchSource = async () => {
+    for (const dir of roots) {
+      for (const name of inProfiles('core', 'ui')) {
+        const skill = path.join(dir, name);
+        assert.deepEqual(await tree(skill), await tree(path.join(root, 'skills', name)), skill);
+        assert.equal(await read(path.join(skill, '.sentinel-owned')), await ownership(skill), skill);
+      }
+    }
+  };
+  await matchSource();
+  const firstTrees = await Promise.all(roots.map(dir => tree(dir)));
   for (const dir of roots) await fs.rm(dir, { recursive: true });
   ok(install(second, home, opts));
   assert.deepEqual(await Promise.all(roots.map(dir => tree(dir))), firstTrees);
-  for (const dir of roots) {
-    for (const name of inProfiles('core', 'ui')) assert.deepEqual(await tree(path.join(dir, name)), await tree(path.join(root, 'skills', name)), `${dir}/${name}`);
-  }
-  assert.equal(await read(marker), firstMarker);
+  await matchSource();
 }));
