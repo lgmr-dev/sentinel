@@ -944,7 +944,7 @@ fs.writeFileSync(process.env.PATROL_OUT + '/report.md', 'Fixed. Tokens: ' + [pro
 test('agent stops the command at the deadline', { timeout: 30000 }, async () => {
   const { root, work } = await agentRepo();
   const file = path.join(root, 'wait.mjs');
-  fs.writeFileSync(file, 'setInterval(() => {}, 1000);\n');
+  fs.writeFileSync(file, 'setTimeout(() => {}, 10000);\n');
   fs.writeFileSync(path.join(root, 'prompt.md'), 'wait');
   const result = await agent({ prompt: path.join(root, 'prompt.md'), out: path.join(root, 'out'), minutes: 0.02, cwd: work, env: { ...process.env, PATROL_AGENT: `"${process.execPath}" "${file}"` } });
   assert.equal(result.timedOut, true);
