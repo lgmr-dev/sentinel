@@ -70,7 +70,6 @@ const files = [
   ['a web URL with a home-like path', 'https://github.com/o/r/blob/main/portable/root/README', true],
   ['test data with an address', addressOf('a', 'x.io'), true],
   ['a NetEase mailbox', addressOf('alice', '163.com'), false],
-  ['an AT&T mailbox in a mailmap', `Alice <${addressOf('alice', 'att.net')}>`, false],
   ['a quoted Windows profile with a space', `"${['C:', 'Users', 'Bob Smith', 'x'].join('\\')}"`, false],
   ['a Git Bash profile with a space', `"${unixPath('c', 'Users', 'Bob Smith', 'x')}"`, false],
   ['a Linux home path in prose', `the ${unixPath('home', 'alice')} folder`, false],

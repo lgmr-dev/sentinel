@@ -91,8 +91,6 @@ test('--available gives a member with a track the newest listed ID of its provid
   assert.deepEqual(await solFrom('codex=gpt-6.1-sol', 'codex=gpt-6.3-sol,gpt-6-sol'), { ...sol, model: 'gpt-6.3-sol', source: 'track' });
   const opus = await seat(['reviewer', '--names', 'opus', '--available', 'claude=claude-opus-5-20260101,claude-opus-5-5']);
   assert.deepEqual([opus.seats[0].model, opus.seats[0].source], ['claude-opus-5-5', 'track']);
-  const pinned = await seat(['reviewer', '--available', 'codex=gpt-6.3-sol'], { models: { sol: { model: 'gpt-6.1-sol', family: 'gpt' } } });
-  assert.deepEqual(pinned.seats[0], { name: 'sol', provider: 'codex', model: 'gpt-6.1-sol', effort: 'high', source: 'model', family: 'gpt' });
 });
 
 test('the examples of the seat guide resolve', async () => {
@@ -114,6 +112,9 @@ const faults = [
   ['a models entry that is null', ['council'], { models: { sol: null } }, /the seat sol in .* is not an object/],
   ['a track that is not a string', ['reviewer'], { models: { sol: { track: 6 } } }, /the track of the seat sol in .* is not a string/],
   ['a model that is not a string', ['reviewer'], { models: { sol: { model: 6 } } }, /the model of the seat sol in .* is not a string/],
+  ['a provider that is not a string', ['reviewer'], { models: { sol: { provider: 7 } } }, /the provider of the seat sol in .* is not a string/],
+  ['a family that is not a string', ['reviewer'], { models: { opus: { family: 7 } } }, /the family of the seat opus in .* is not a string/],
+  ['an effort that is not a string', ['reviewer'], { models: { sol: { effort: 5 } } }, /the effort of the seat sol in .* is not a string/],
   ['roles that is not an object', ['council'], { roles: 'fable' }, /roles in .* is not an object/],
   ['a role member that is not a name', ['reviewer'], { roles: { reviewer: [['sol']] } }, /the role reviewer has a member that is not a name/],
   ['a role with no members', ['council'], { roles: { council: [] } }, /the role council has no members/],

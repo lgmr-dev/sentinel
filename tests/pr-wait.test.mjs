@@ -63,8 +63,7 @@ test('ready waits for each requested review, and a bot reviewer needs no special
   try {
     const r = spawnSync(python, ['-B', '-c', readyRunner, script, state, pr(1, []), reviewed], { encoding: 'utf8', timeout: 30000 });
     assert.equal(r.status, 0, r.stdout + r.stderr);
-    assert.match(r.stdout, /checks finished on aaaaaaa: .*waiting for 1 requested review;[\s\S]*ready on aaaaaaa/);
-    assert.match(r.stdout, /review from review-bot \(commented\): Looks fine\./);
+    assert.match(r.stdout, /checks finished on aaaaaaa: .*waiting for 1 requested review;[\s\S]*review from review-bot \(commented\): Looks fine\.[\s\S]*ready on aaaaaaa/);
   } finally {
     await fs.rm(state, { recursive: true, force: true });
   }

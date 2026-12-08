@@ -147,24 +147,24 @@ for (const impl of impls) {
   }));
 
   test(`${impl}: a skill folder that the installer did not write is refused and kept`, () => withHome(async home => {
-    const mine = path.join(home, '.claude/skills/modernize');
+    const mine = path.join(home, '.claude/skills/featuremap');
     await fs.mkdir(mine, { recursive: true });
     await fs.writeFile(path.join(mine, 'SKILL.md'), 'my own skill\n');
-    assert.equal(install(impl, home, { global: true, hosts: 'claude', skills: 'core' }).status, 1);
+    assert.equal(install(impl, home, { global: true, hosts: 'claude', skills: 'ops' }).status, 1);
     assert.deepEqual(await tree(mine), { 'SKILL.md': Buffer.from('my own skill\n').toString('base64') });
-    assert.ok(await exists(path.join(home, '.claude/skills/review-loop/SKILL.md')));
-    ok(install(impl, home, { global: true, hosts: 'claude', skills: 'core', remove: true }));
+    assert.ok(await exists(path.join(home, '.claude/skills/patrol/SKILL.md')));
+    ok(install(impl, home, { global: true, hosts: 'claude', skills: 'ops', remove: true }));
     assert.ok(await exists(path.join(mine, 'SKILL.md')));
   }));
 
   test(`${impl}: an old owned copy is updated, an edited copy is refused`, () => withHome(async home => {
-    const opts = { global: true, hosts: 'codex', skills: 'core' };
+    const opts = { global: true, hosts: 'codex', skills: 'ops' };
     ok(install(impl, home, opts));
-    const dest = path.join(home, '.agents/skills/council');
+    const dest = path.join(home, '.agents/skills/patrol');
     await fs.writeFile(path.join(dest, 'SKILL.md'), 'an older release\n');
     await fs.writeFile(path.join(dest, '.sentinel-owned'), await ownership(dest));
-    assert.match(install(impl, home, opts).stdout, /updated: .*council/);
-    assert.deepEqual(await tree(dest), await tree(path.join(root, 'skills/council')));
+    assert.match(install(impl, home, opts).stdout, /updated: .*patrol/);
+    assert.deepEqual(await tree(dest), await tree(path.join(root, 'skills/patrol')));
     await fs.writeFile(path.join(dest, 'SKILL.md'), 'my edit\n');
     for (const extra of [{}, { check: true }, { remove: true }]) {
       assert.equal(install(impl, home, { ...opts, ...extra }).status, 1);
@@ -332,5 +332,6 @@ test('two installers write the same ownership files', { skip: impls.length < 2 }
   await fs.rm(skills, { recursive: true });
   ok(install(second, home, opts));
   assert.deepEqual(await tree(skills), firstTree);
+  for (const name of inProfiles('core', 'ui')) assert.deepEqual(await tree(path.join(skills, name)), await tree(path.join(root, 'skills', name)), name);
   assert.equal(await read(marker), firstMarker);
 }));

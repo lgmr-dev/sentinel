@@ -16,7 +16,7 @@ test('--resume needs --no-early-stop', () => {
 });
 
 test('--seats needs a file and has no effect with --rejudge', () => {
-  for (const args of [['--seats'], ['--seats', '--ab']]) assert.match(evalTool('--ab', '--targets', 'none', ...args).stderr, /--seats needs a file/);
+  for (const args of [['--seats'], ['--seats', ''], ['--seats', '--ab']]) assert.match(evalTool('--ab', '--targets', 'none', ...args).stderr, /--seats needs a file/);
   assert.match(evalTool('--rejudge', 'old', '--seats', 'seats.json').stderr, /--seats has no effect with --rejudge/);
 });
 
