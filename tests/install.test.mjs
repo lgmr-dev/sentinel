@@ -43,7 +43,7 @@ function ok(result) {
 
 async function withHome(fn) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'sentinel-install-'));
-  const home = path.join(dir, 'home folder');
+  const home = path.join(dir, 'home with space');
   await fs.mkdir(home);
   try { await fn(home); } finally { await fs.rm(dir, { recursive: true, force: true }); }
 }
@@ -173,7 +173,7 @@ for (const impl of impls) {
   }));
 
   test(`${impl}: a retired skill leaves on the next run, and remove deletes owned skills`, () => withHome(async home => {
-    const opts = { global: true, hosts: 'kiro', skills: 'core' };
+    const opts = { global: true, hosts: 'kiro', skills: 'ops' };
     const retired = path.join(home, '.kiro/skills/old-skill');
     await fs.mkdir(retired, { recursive: true });
     await fs.writeFile(path.join(retired, 'SKILL.md'), 'retired\n');
@@ -225,10 +225,10 @@ for (const impl of impls) {
 
   test(`${impl}: KIRO_HOME moves the Kiro rules and skills`, () => withHome(async home => {
     const kiro = path.join(home, 'kiro home');
-    const opts = { global: true, hosts: 'kiro', skills: 'core', env: { KIRO_HOME: kiro } };
+    const opts = { global: true, hosts: 'kiro', skills: 'ops', env: { KIRO_HOME: kiro } };
     ok(install(impl, home, opts));
     assert.equal(await read(path.join(kiro, 'steering/AGENTS.md')), block);
-    assert.deepEqual((await fs.readdir(path.join(kiro, 'skills'))).sort(), inProfiles('core').sort());
+    assert.deepEqual((await fs.readdir(path.join(kiro, 'skills'))).sort(), inProfiles('ops').sort());
     assert.equal(await exists(path.join(home, '.kiro')), false);
     ok(install(impl, home, { ...opts, check: true }));
     ok(install(impl, home, { ...opts, remove: true }));
@@ -327,9 +327,10 @@ test('two installers write the same ownership files', { skip: impls.length < 2 }
   const opts = { global: true, hosts: 'claude', skills: 'core,ui' };
   ok(install(first, home, opts));
   ok(install(second, home, { ...opts, check: true }));
-  const marker = path.join(home, '.claude/skills/impeccable/.sentinel-owned');
-  const firstMarker = await read(marker);
-  await fs.rm(path.join(home, '.claude/skills'), { recursive: true });
+  const skills = path.join(home, '.claude/skills'), marker = path.join(skills, 'impeccable/.sentinel-owned');
+  const firstTree = await tree(skills), firstMarker = await read(marker);
+  await fs.rm(skills, { recursive: true });
   ok(install(second, home, opts));
+  assert.deepEqual(await tree(skills), firstTree);
   assert.equal(await read(marker), firstMarker);
 }));

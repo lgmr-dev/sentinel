@@ -27,27 +27,18 @@ m.main()
 `;
 
 const readyRunner = `
-import importlib.machinery, importlib.util, json, pathlib, subprocess, sys, time
+import importlib.machinery, importlib.util, pathlib, subprocess, sys, time
 loader = importlib.machinery.SourceFileLoader("pr_wait", sys.argv[1])
 m = importlib.util.module_from_spec(importlib.util.spec_from_loader("pr_wait", loader))
 loader.exec_module(m)
 m.STATE_DIR = pathlib.Path(sys.argv[2])
-real_sleep = time.sleep
-time.sleep = lambda seconds: real_sleep(min(seconds, 0.1))
-PR_FILE = pathlib.Path(sys.argv[3])
-def whole_pr():
-    while True:
-        text = PR_FILE.read_text()
-        try:
-            json.loads(text)
-            return text
-        except ValueError:
-            real_sleep(0.01)
+time.sleep = lambda seconds: None
+snapshots = [sys.argv[3], sys.argv[3], sys.argv[4]]
 def run(cmd, **kwargs):
     args = cmd[1:]
     out = ""
     if args[:2] == ["api", "graphql"]:
-        out = whole_pr()
+        out = snapshots.pop(0) if len(snapshots) > 1 else snapshots[0]
     elif args[:2] == ["pr", "checks"]:
         out = '[{"name": "ci", "bucket": "pass", "link": "https://example.test/ci", "description": ""}]'
     elif args[:2] == ["pr", "view"]:
@@ -61,39 +52,21 @@ m.main()
 `;
 
 test('ready waits for each requested review, and a bot reviewer needs no special name', async () => {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'sentinel-pr-wait-'));
-  const state = path.join(dir, 'state'), prFile = path.join(dir, 'pr.json');
-  await fs.mkdir(state);
+  const state = await fs.mkdtemp(path.join(os.tmpdir(), 'sentinel-pr-wait-'));
   await fs.writeFile(path.join(state, 'o__r__1.json'), '{"reported": [], "base_oid": null, "merge_state": null}');
   const head = 'a'.repeat(40), bot = { __typename: 'Bot', login: 'review-bot' };
   const pr = (requests, reviews) => JSON.stringify({ data: { viewer: { login: 'me' }, repository: { pullRequest: {
     url: 'https://example.test/pull/1', state: 'OPEN', headRefOid: head, baseRefName: 'main', mergeStateStatus: 'CLEAN',
     author: { login: 'me' }, baseRef: { target: { oid: 'b'.repeat(40) } }, comments: { nodes: [] },
     reviewRequests: { totalCount: requests }, reviews: { nodes: reviews }, reviewThreads: { nodes: [] } } } } });
-  await fs.writeFile(prFile, pr(1, []));
-  const watcher = spawn(python, ['-B', '-c', readyRunner, script, state, prFile]);
-  const exited = new Promise(resolve => watcher.on('exit', resolve));
-  let stdout = '', stderr = '';
-  watcher.stdout.setEncoding('utf8').on('data', chunk => { stdout += chunk; });
-  watcher.stderr.setEncoding('utf8').on('data', chunk => { stderr += chunk; });
-  const until = (pattern, ms) => new Promise((resolve, reject) => {
-    const started = Date.now();
-    const tick = setInterval(() => {
-      if (pattern.test(stdout)) { clearInterval(tick); resolve(); }
-      else if (Date.now() - started > ms) { clearInterval(tick); reject(new Error(`no ${pattern}:\n${stdout}${stderr}`)); }
-    }, 100);
-  });
+  const reviewed = pr(0, [{ id: 'r1', url: 'https://example.test/r1', state: 'COMMENTED', body: 'Looks fine.', commit: { oid: head }, author: bot }]);
   try {
-    await until(/checks finished on aaaaaaa: .*waiting for 1 requested review;/, 30000);
-    assert.doesNotMatch(stdout, /ready on/);
-    await fs.writeFile(prFile, pr(0, [{ id: 'r1', url: 'https://example.test/r1', state: 'COMMENTED', body: 'Looks fine.',
-      commit: { oid: head }, author: bot }]));
-    await until(/ready on aaaaaaa/, 30000);
-    assert.equal(await exited, 0, stdout + stderr);
-    assert.match(stdout, /review from review-bot \(commented\): Looks fine\./);
+    const r = spawnSync(python, ['-B', '-c', readyRunner, script, state, pr(1, []), reviewed], { encoding: 'utf8', timeout: 30000 });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, /checks finished on aaaaaaa: .*waiting for 1 requested review;[\s\S]*ready on aaaaaaa/);
+    assert.match(r.stdout, /review from review-bot \(commented\): Looks fine\./);
   } finally {
-    watcher.kill();
-    await fs.rm(dir, { recursive: true, force: true });
+    await fs.rm(state, { recursive: true, force: true });
   }
 });
 
