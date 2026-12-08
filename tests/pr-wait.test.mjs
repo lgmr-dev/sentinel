@@ -33,12 +33,16 @@ m = importlib.util.module_from_spec(importlib.util.spec_from_loader("pr_wait", l
 loader.exec_module(m)
 m.STATE_DIR = pathlib.Path(sys.argv[2])
 time.sleep = lambda seconds: None
-snapshots = [sys.argv[3], sys.argv[3], sys.argv[4]]
+pending, reviewed = sys.argv[3:5]
+polls = []
 def run(cmd, **kwargs):
     args = cmd[1:]
     out = ""
     if args[:2] == ["api", "graphql"]:
-        out = snapshots.pop(0) if len(snapshots) > 1 else snapshots[0]
+        polls.append(cmd)
+        if len(polls) == 3:
+            sys.stdin.readline()
+        out = pending if len(polls) < 3 else reviewed
     elif args[:2] == ["pr", "checks"]:
         out = '[{"name": "ci", "bucket": "pass", "link": "https://example.test/ci", "description": ""}]'
     elif args[:2] == ["pr", "view"]:
@@ -60,11 +64,22 @@ test('ready waits for each requested review, and a bot reviewer needs no special
     author: { login: 'me' }, baseRef: { target: { oid: 'b'.repeat(40) } }, comments: { nodes: [] },
     reviewRequests: { totalCount: requests }, reviews: { nodes: reviews }, reviewThreads: { nodes: [] } } } } });
   const reviewed = pr(0, [{ id: 'r1', url: 'https://example.test/r1', state: 'COMMENTED', body: 'Looks fine.', commit: { oid: head }, author: bot }]);
+  const watcher = spawn(python, ['-B', '-c', readyRunner, script, state, pr(1, []), reviewed]);
+  const exited = new Promise(resolve => watcher.on('close', resolve));
+  const stop = setTimeout(() => watcher.kill(), 20000);
+  let stdout = '', stderr = '';
+  watcher.stderr.setEncoding('utf8').on('data', chunk => { stderr += chunk; });
+  watcher.stdout.setEncoding('utf8').on('data', chunk => {
+    stdout += chunk;
+    if (/waiting for 1 requested review/.test(stdout) && watcher.stdin.writable) watcher.stdin.end('\n');
+  });
   try {
-    const r = spawnSync(python, ['-B', '-c', readyRunner, script, state, pr(1, []), reviewed], { encoding: 'utf8', timeout: 30000 });
-    assert.equal(r.status, 0, r.stdout + r.stderr);
-    assert.match(r.stdout, /checks finished on aaaaaaa: .*waiting for 1 requested review;[\s\S]*review from review-bot \(commented\): Looks fine\.[\s\S]*ready on aaaaaaa/);
+    assert.equal(await exited, 0, stdout + stderr);
+    assert.match(stdout, /checks finished on aaaaaaa: .*waiting for 1 requested review;[\s\S]*review from review-bot \(commented\): Looks fine\.[\s\S]*ready on aaaaaaa/);
+    assert.equal(stdout.match(/ready on/g).length, 1, stdout);
   } finally {
+    clearTimeout(stop);
+    watcher.kill();
     await fs.rm(state, { recursive: true, force: true });
   }
 });

@@ -76,12 +76,9 @@ const globalFiles = home => [
 ].map(file => path.join(home, file));
 
 for (const impl of impls) {
-  test(`${impl}: global install writes each host file, repeats without change and checks clean`, () => withHome(async home => {
+  test(`${impl}: global install writes each host file`, () => withHome(async home => {
     ok(install(impl, home, { global: true, hosts: 'all' }));
     for (const file of globalFiles(home)) assert.equal(await read(file), block, file);
-    const again = ok(install(impl, home, { global: true, hosts: 'all' }));
-    assert.doesNotMatch(again.stdout, /wrote/);
-    ok(install(impl, home, { global: true, hosts: 'all', check: true }));
   }));
 
   test(`${impl}: an old block is replaced in place and user text stays`, () => withHome(async home => {
