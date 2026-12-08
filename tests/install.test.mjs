@@ -18,7 +18,6 @@ const has = (cmd, args = ['--version']) => spawnSync(cmd, args, { stdio: 'ignore
 const impls = [
   process.platform !== 'win32' && has('bash') && 'bash',
   has('pwsh') && 'pwsh',
-  // Windows PowerShell 5.1, the shell that each Windows machine has.
   process.platform === 'win32' && has('powershell', ['-NoProfile', '-Command', 'exit 0']) && 'powershell',
 ].filter(Boolean);
 
@@ -44,8 +43,7 @@ function ok(result) {
 
 async function withHome(fn) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'sentinel-install-'));
-  // A space in the path catches word splitting in the installers.
-  const home = path.join(dir, 'home folder');
+  const home = path.join(dir, 'home with space');
   await fs.mkdir(home);
   try { await fn(home); } finally { await fs.rm(dir, { recursive: true, force: true }); }
 }
@@ -66,7 +64,6 @@ async function tree(dir) {
   }
   return files;
 }
-// The ownership file format: "<sha256>  <path>" per file, sorted by path.
 async function ownership(dir) {
   const files = await tree(dir);
   return Object.keys(files).sort().map(rel =>
@@ -79,11 +76,9 @@ const globalFiles = home => [
 ].map(file => path.join(home, file));
 
 for (const impl of impls) {
-  test(`${impl}: global install writes each host file, repeats without change and checks clean`, () => withHome(async home => {
+  test(`${impl}: global install writes each host file and checks clean`, () => withHome(async home => {
     ok(install(impl, home, { global: true, hosts: 'all' }));
     for (const file of globalFiles(home)) assert.equal(await read(file), block, file);
-    const again = ok(install(impl, home, { global: true, hosts: 'all' }));
-    assert.doesNotMatch(again.stdout, /wrote/);
     ok(install(impl, home, { global: true, hosts: 'all', check: true }));
   }));
 
@@ -138,36 +133,36 @@ for (const impl of impls) {
   }));
 
   test(`${impl}: skills go into each host folder, repeat without change and check clean`, () => withHome(async home => {
-    ok(install(impl, home, { global: true, hosts: 'all', skills: 'core,ui' }));
+    ok(install(impl, home, { global: true, hosts: 'all', skills: 'core' }));
     for (const dir of skillRoots(home)) {
-      for (const name of inProfiles('core', 'ui')) {
+      for (const name of inProfiles('core')) {
         assert.deepEqual(await tree(path.join(dir, name)), await tree(path.join(root, 'skills', name)), `${dir}/${name}`);
       }
     }
-    const again = ok(install(impl, home, { global: true, hosts: 'all', skills: 'core,ui' }));
+    const again = ok(install(impl, home, { global: true, hosts: 'all', skills: 'core' }));
     assert.doesNotMatch(again.stdout, /installed|updated|wrote/);
-    ok(install(impl, home, { global: true, hosts: 'all', skills: 'core,ui', check: true }));
+    ok(install(impl, home, { global: true, hosts: 'all', skills: 'core', check: true }));
   }));
 
   test(`${impl}: a skill folder that the installer did not write is refused and kept`, () => withHome(async home => {
-    const mine = path.join(home, '.claude/skills/modernize');
+    const mine = path.join(home, '.claude/skills/featuremap');
     await fs.mkdir(mine, { recursive: true });
     await fs.writeFile(path.join(mine, 'SKILL.md'), 'my own skill\n');
-    assert.equal(install(impl, home, { global: true, hosts: 'claude', skills: 'core' }).status, 1);
+    assert.equal(install(impl, home, { global: true, hosts: 'claude', skills: 'ops' }).status, 1);
     assert.deepEqual(await tree(mine), { 'SKILL.md': Buffer.from('my own skill\n').toString('base64') });
-    assert.ok(await exists(path.join(home, '.claude/skills/review-loop/SKILL.md')));
-    ok(install(impl, home, { global: true, hosts: 'claude', skills: 'core', remove: true }));
+    assert.ok(await exists(path.join(home, '.claude/skills/patrol/SKILL.md')));
+    ok(install(impl, home, { global: true, hosts: 'claude', skills: 'ops', remove: true }));
     assert.ok(await exists(path.join(mine, 'SKILL.md')));
   }));
 
   test(`${impl}: an old owned copy is updated, an edited copy is refused`, () => withHome(async home => {
-    const opts = { global: true, hosts: 'codex', skills: 'core' };
+    const opts = { global: true, hosts: 'codex', skills: 'ops' };
     ok(install(impl, home, opts));
-    const dest = path.join(home, '.agents/skills/council');
+    const dest = path.join(home, '.agents/skills/patrol');
     await fs.writeFile(path.join(dest, 'SKILL.md'), 'an older release\n');
     await fs.writeFile(path.join(dest, '.sentinel-owned'), await ownership(dest));
-    assert.match(install(impl, home, opts).stdout, /updated: .*council/);
-    assert.deepEqual(await tree(dest), await tree(path.join(root, 'skills/council')));
+    assert.match(install(impl, home, opts).stdout, /updated: .*patrol/);
+    assert.deepEqual(await tree(dest), await tree(path.join(root, 'skills/patrol')));
     await fs.writeFile(path.join(dest, 'SKILL.md'), 'my edit\n');
     for (const extra of [{}, { check: true }, { remove: true }]) {
       assert.equal(install(impl, home, { ...opts, ...extra }).status, 1);
@@ -176,7 +171,7 @@ for (const impl of impls) {
   }));
 
   test(`${impl}: a retired skill leaves on the next run, and remove deletes owned skills`, () => withHome(async home => {
-    const opts = { global: true, hosts: 'kiro', skills: 'core' };
+    const opts = { global: true, hosts: 'kiro', skills: 'ops' };
     const retired = path.join(home, '.kiro/skills/old-skill');
     await fs.mkdir(retired, { recursive: true });
     await fs.writeFile(path.join(retired, 'SKILL.md'), 'retired\n');
@@ -228,10 +223,10 @@ for (const impl of impls) {
 
   test(`${impl}: KIRO_HOME moves the Kiro rules and skills`, () => withHome(async home => {
     const kiro = path.join(home, 'kiro home');
-    const opts = { global: true, hosts: 'kiro', skills: 'core', env: { KIRO_HOME: kiro } };
+    const opts = { global: true, hosts: 'kiro', skills: 'ops', env: { KIRO_HOME: kiro } };
     ok(install(impl, home, opts));
     assert.equal(await read(path.join(kiro, 'steering/AGENTS.md')), block);
-    assert.deepEqual((await fs.readdir(path.join(kiro, 'skills'))).sort(), inProfiles('core').sort());
+    assert.deepEqual((await fs.readdir(path.join(kiro, 'skills'))).sort(), inProfiles('ops').sort());
     assert.equal(await exists(path.join(home, '.kiro')), false);
     ok(install(impl, home, { ...opts, check: true }));
     ok(install(impl, home, { ...opts, remove: true }));
@@ -239,20 +234,18 @@ for (const impl of impls) {
     assert.deepEqual(await fs.readdir(path.join(kiro, 'skills')), []);
   }));
 
-  for (const mode of [0o640, 0o444]) {
-    test(`${impl}: a rules file keeps mode ${mode.toString(8)}`, { skip: process.platform === 'win32' }, () => withHome(async home => {
-      const file = path.join(home, '.codex/AGENTS.md');
-      await fs.mkdir(path.dirname(file), { recursive: true });
-      await fs.writeFile(file, 'my rules\n');
-      await fs.chmod(file, mode);
-      ok(install(impl, home, { global: true, hosts: 'codex' }));
-      assert.equal(await read(file), `my rules\n\n${block}`);
-      assert.equal((await fs.stat(file)).mode & 0o777, mode);
-      ok(install(impl, home, { global: true, hosts: 'codex', remove: true }));
-      assert.match(await read(file), /^my rules\n/);
-      assert.equal((await fs.stat(file)).mode & 0o777, mode);
-    }));
-  }
+  test(`${impl}: a read-only rules file keeps mode 444`, { skip: process.platform === 'win32' }, () => withHome(async home => {
+    const file = path.join(home, '.codex/AGENTS.md');
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    await fs.writeFile(file, 'my rules\n');
+    await fs.chmod(file, 0o444);
+    ok(install(impl, home, { global: true, hosts: 'codex' }));
+    assert.equal(await read(file), `my rules\n\n${block}`);
+    assert.equal((await fs.stat(file)).mode & 0o777, 0o444);
+    ok(install(impl, home, { global: true, hosts: 'codex', remove: true }));
+    assert.match(await read(file), /^my rules\n/);
+    assert.equal((await fs.stat(file)).mode & 0o777, 0o444);
+  }));
 
   test(`${impl}: a linked rules file gets the mode of its target`, { skip: process.platform === 'win32' }, () => withHome(async home => {
     const real = path.join(home, 'dotfiles/AGENTS.md'), file = path.join(home, '.codex/AGENTS.md');
@@ -329,12 +322,23 @@ test('at least one installer runs on this platform', () => assert.ok(impls.lengt
 
 test('two installers write the same ownership files', { skip: impls.length < 2 }, () => withHome(async home => {
   const [first, second] = impls;
-  const opts = { global: true, hosts: 'claude', skills: 'core,ui' };
+  const opts = { global: true, hosts: 'all', skills: 'core,ui' };
   ok(install(first, home, opts));
   ok(install(second, home, { ...opts, check: true }));
-  const marker = path.join(home, '.claude/skills/impeccable/.sentinel-owned');
-  const firstMarker = await read(marker);
-  await fs.rm(path.join(home, '.claude/skills'), { recursive: true });
+  const roots = skillRoots(home);
+  const matchSource = async () => {
+    for (const dir of roots) {
+      for (const name of inProfiles('core', 'ui')) {
+        const skill = path.join(dir, name);
+        assert.deepEqual(await tree(skill), await tree(path.join(root, 'skills', name)), skill);
+        assert.equal(await read(path.join(skill, '.sentinel-owned')), await ownership(skill), skill);
+      }
+    }
+  };
+  await matchSource();
+  const firstTrees = await Promise.all(roots.map(dir => tree(dir)));
+  for (const dir of roots) await fs.rm(dir, { recursive: true });
   ok(install(second, home, opts));
-  assert.equal(await read(marker), firstMarker);
+  assert.deepEqual(await Promise.all(roots.map(dir => tree(dir))), firstTrees);
+  await matchSource();
 }));

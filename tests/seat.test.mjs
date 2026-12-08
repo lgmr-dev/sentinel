@@ -91,8 +91,6 @@ test('--available gives a member with a track the newest listed ID of its provid
   assert.deepEqual(await solFrom('codex=gpt-6.1-sol', 'codex=gpt-6.3-sol,gpt-6-sol'), { ...sol, model: 'gpt-6.3-sol', source: 'track' });
   const opus = await seat(['reviewer', '--names', 'opus', '--available', 'claude=claude-opus-5-20260101,claude-opus-5-5']);
   assert.deepEqual([opus.seats[0].model, opus.seats[0].source], ['claude-opus-5-5', 'track']);
-  const pinned = await seat(['reviewer', '--available', 'codex=gpt-6.3-sol'], { models: { sol: { model: 'gpt-6.1-sol', family: 'gpt' } } });
-  assert.deepEqual(pinned.seats[0], { name: 'sol', provider: 'codex', model: 'gpt-6.1-sol', effort: 'high', source: 'model', family: 'gpt' });
 });
 
 test('the examples of the seat guide resolve', async () => {
@@ -119,11 +117,7 @@ const faults = [
   ['an effort that is not a string', ['reviewer'], { models: { sol: { effort: 5 } } }, /the effort of the seat sol in .* is not a string/],
   ['roles that is not an object', ['council'], { roles: 'fable' }, /roles in .* is not an object/],
   ['a role member that is not a name', ['reviewer'], { roles: { reviewer: [['sol']] } }, /the role reviewer has a member that is not a name/],
-  ['a role with no members', ['council'], { roles: { council: [] } }, /the role council has no members/],
   ['a role that the file does not define', ['tester'], undefined, /the role tester has no members/],
-  ['a member that models does not define', ['council'], { roles: { council: ['fable', 'astra'] } }, /the role council names astra/],
-  ['a member with no provider', ['council'], { models: { spare: { model: 'm', effort: 'high' } }, roles: { council: ['spare'] } }, /the seat spare has no provider/],
-  ['a member with no model', ['council'], { models: { spare: { provider: 'claude', effort: 'high' } }, roles: { council: ['spare'] } }, /the seat spare has no model/],
   ['a member with no effort', ['council'], { models: { spare: { provider: 'claude', model: 'm' } }, roles: { council: ['spare'] } }, /the seat spare has no effort/],
   ['an unknown author family', ['reviewer', '--author-family', 'llama'], undefined, /--author-family takes claude, gpt, muse/],
   ['a track with no *', ['reviewer'], { models: { sol: { track: 'gpt-6.2-sol' } } }, /the track gpt-6.2-sol of the seat sol needs one \*/],

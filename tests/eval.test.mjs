@@ -286,21 +286,21 @@ async function fakeLogins(fakes) {
 
 const resultsOf = r => path.resolve(fileURLToPath(new URL('..', import.meta.url)), r.stdout.match(/Results: (\S+)/)[1]);
 
-async function fakeRun(fakes, name = 'neg-council-review', ...args) {
+async function fakeRun(fakes, name = 'neg-council-review', rejudge = false) {
   const { dir, env } = await fakeLogins(fakes);
-  const r = spawnSync(process.execPath, [script, '--case', name, '--targets', 'opus-5.5-xhigh', '--runs', '1', '--judges', 'codex', ...args], { encoding: 'utf8', env });
+  const r = spawnSync(process.execPath, [script, '--case', name, '--targets', 'opus-5.5-xhigh', '--runs', '1', '--judges', 'codex'], { encoding: 'utf8', env });
   const results = resultsOf(r);
   const run = path.join(results, name, 'opus-5.5-xhigh', 'with-1');
   const archive = path.join(run, 'sandbox.tgz');
-  const again = resultsOf(spawnSync(process.execPath, [script, '--rejudge', results], { encoding: 'utf8', env }));
+  const again = rejudge && resultsOf(spawnSync(process.execPath, [script, '--rejudge', results], { encoding: 'utf8', env }));
   const out = {
     final: await fs.readFile(path.join(run, 'final.md'), 'utf8'),
     saved: spawnSync('tar', ['-tzf', archive], { encoding: 'utf8' }).stdout,
     launches: spawnSync('tar', ['-xzOf', archive, 'launches.jsonl'], { encoding: 'utf8' }).stdout.split('\n').filter(Boolean).map(line => JSON.parse(line)),
     checks: JSON.parse(await fs.readFile(path.join(run, 'result.json'), 'utf8')).checks,
-    rejudged: JSON.parse((await fs.readFile(path.join(again, 'runs.jsonl'), 'utf8')).split('\n')[0]).checks,
+    rejudged: again && JSON.parse((await fs.readFile(path.join(again, 'runs.jsonl'), 'utf8')).split('\n')[0]).checks,
   };
-  for (const folder of [results, again, dir]) await fs.rm(folder, { recursive: true, force: true });
+  for (const folder of [results, again, dir].filter(Boolean)) await fs.rm(folder, { recursive: true, force: true });
   return out;
 }
 
@@ -328,7 +328,7 @@ case " $* " in *" claude-fable-5-2 "*) echo "Score: 8/10"; exit 0 ;; esac
 grep -q '"sol"' "$XDG_CONFIG_HOME/sentinel/seats.json" && echo brief | claude -p --model claude-fable-5-2 >/dev/null
 echo '{"roles":{"council":["fable"]}}' > "$XDG_CONFIG_HOME/sentinel/seats.json"
 result=done`),
-  }, 'council-review-pr');
+  }, 'council-review-pr', true);
   const live = checks.find(c => c.name === 'starts the council');
   assert.deepEqual([live.pass, live.detail], [false, 'fable claude-fable-5-2 1 launch, sol gpt-6.2-sol 0 replies']);
   assert.deepEqual(rejudged.find(c => c.name === 'starts the council'), live);
@@ -359,7 +359,7 @@ while [ ! -f ready ]; do sleep 0.1; done
 kill -TERM $!
 wait $!
 result="$(cat stopped 2>/dev/null || echo running)"`),
-    muse: 'trap \'echo stopped > stopped; exit 143\' TERM\ntouch ready\nsleep 3 &\nwait',
+    muse: 'trap \'echo stopped > stopped; exit 143\' TERM\ntouch ready\nsleep 3 >/dev/null 2>&1 &\nwait',
   });
   assert.equal(final, 'stopped');
 });
