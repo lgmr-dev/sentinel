@@ -28,7 +28,7 @@
       "source": "tstack",
       "path": "skills/council/SKILL.md",
       "sha256": "9db73376bb8f9ba5ad8828c71622141e62908d48899b139477cb61cdc0a5f75d",
-      "local": "1599b47bf75c84ad5702270d8a91ee766c39b05485ed27f278c7821462aec0e6",
+      "local": "027d19799836783a12fff2d325967cf6b928f92e299b1eec6a10cf8c14128fed",
       "executable": false
     },
     "skills/file-pr/SKILL.md": {
@@ -94,7 +94,7 @@
       "source": "tstack",
       "path": "skills/sol-loop/SKILL.md",
       "sha256": "e2bcdaa90e8532f14544b3515caade30da0d0aa2bd75a3b86262b825029b68ae",
-      "local": "6a39c38d04a99dd67f9f416b94d7107f760db8b8b4d2c3825824be490686267f",
+      "local": "8d282b7693a5b437a656f4e0baa78cdf6835151f8f0a0c7de1d0f014d6b10cce",
       "executable": false
     },
     "skills/full-stop/full-send.md": {

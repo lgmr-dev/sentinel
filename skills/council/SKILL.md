@@ -133,8 +133,8 @@ in their instructions. When the limit ends, report the open findings and let
 the user decide.
 
 Do not let repeated reviews result in scope creep. It is your job to fight to
-<<<<<<< local
-keep scope limited.
+keep scope limited. Never add tests or extract helpers solely to satisfy
+optional nits or chase a higher score once real bugs are fixed.
 
 ## Design mode
 
@@ -160,7 +160,3 @@ approach, or says "arena".
 6. Show the criteria, the scores, the plan that you took as the base, the
    merged plan with the source of each part, and the parts that you rejected.
    Build it only when the user asks.
-=======
-keep scope limited. Never add tests or extract helpers solely to satisfy
-optional nits or chase a higher score once real bugs are fixed.
->>>>>>> upstream

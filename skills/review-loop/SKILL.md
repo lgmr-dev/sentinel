@@ -19,15 +19,10 @@ of scope creep and don't be scared to push back.
 - Extend to 5 only for security, permissions, auth, data loss, or
   state/concurrency, while a blocker or should stays open with evidence. Or when
   the user asks.
-<<<<<<< local
-- Stop early if a round returns only nits. Declined nits and comment,
-  doc, or format-only fixes need no new round.
+- Stop early if a round returns only nits. Declined nits, comment, doc,
+  or format-only fixes, and deleting or trimming low-value tests need no
+  new round.
 - One reviewer only. The reviewer must not start subagents or reviewers.
-=======
-- Stop early if a round returns only nits. Declined nits, comment/doc/format-only
-  fixes, and deleting or trimming low-value tests need no new round.
-- One reviewer only. Sol must not start subagents or reviewers.
->>>>>>> upstream
 - Keep a ledger: id, severity, outcome, usage if returned. Never guess it.
 
 ## 1. Scope
