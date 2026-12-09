@@ -19,5 +19,7 @@ ui beast-ui
 ui doc-view
 ui frontend-design
 ui impeccable
+ui react-best-practices
+ui react-composition-patterns
 ops featuremap
 ops patrol

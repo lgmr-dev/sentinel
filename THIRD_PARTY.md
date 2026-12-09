@@ -1,7 +1,8 @@
 # Sources and licenses
 
 Sentinel uses the [MIT license](LICENSE). Each imported skill keeps the license
-files of its source in its folder. `upstream/lock.json` records the revision and
+files of its source in its folder. The Vercel skills are the exception, because
+their source has no license file. `upstream/lock.json` records the revision and
 the SHA-256 of each imported file. A file that Sentinel changed also has a
 `local` SHA-256 in the lock.
 
@@ -11,6 +12,14 @@ the SHA-256 of each imported file. A file that Sentinel changed also has a
 | technical-writing, statechart | [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack) (pstack) | MIT |
 | impeccable | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | Apache 2.0, with `NOTICE.md` |
 | frontend-design | [anthropics/skills](https://github.com/anthropics/skills/tree/main/skills/frontend-design) | Apache 2.0 |
+| react-best-practices, react-composition-patterns | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | MIT (declared, no license file upstream) |
+
+The README of vercel-labs/agent-skills and the frontmatter of each skill
+declare the MIT license. [Issue #387](https://github.com/vercel-labs/agent-skills/issues/387)
+asks for a license file. When upstream adds one at the repository root, map it
+to both folders in `upstream/imports.json`. Sentinel changes only the `name` of
+each skill: `vercel-react-best-practices` becomes `react-best-practices`, and
+`vercel-composition-patterns` becomes `react-composition-patterns`.
 
 Impeccable bundles two parts under the MIT license without their license
 text. Sentinel adds these texts to the Impeccable folder. `PLATFORM-LICENSE`
@@ -21,8 +30,9 @@ covers the iOS and Android references from ehmo's
 
 Sentinel keeps the T3 Code routes of the tstack skills and adds commands for
 the other CLIs. `pr-wait` runs on Windows, and it waits for the requested
-reviewers instead of named review bots. Council stops after 3 rounds by
-default. Council and review-loop start each reviewer at high effort by default. The Impeccable skill has one
+reviewers instead of named review bots. Council and review-loop stop after 10
+rounds by default. When a seat reaches a usage limit, council continues with
+the other seats, and review-loop takes the next reviewer. Council and review-loop start each reviewer at high effort by default. The Impeccable skill has one
 added note about updates, and that note says that Sentinel added it.
 
 `technical-writing` holds the pstack `unslop` skill as `unslop.md`, and adds a
