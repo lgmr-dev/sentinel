@@ -108,6 +108,22 @@
         "statechart/scripts/statechart",
         "statechart/scripts/statechart.ts"
       ]
+    },
+    {
+      "id": "vercel",
+      "repository": "vercel-labs/agent-skills",
+      "ref": "main",
+      "revision": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "paths": {
+        "skills/react-best-practices/": "skills/react-best-practices/",
+        "skills/composition-patterns/": "skills/react-composition-patterns/"
+      },
+      "required": [
+        "react-best-practices/SKILL.md",
+        "react-best-practices/AGENTS.md",
+        "react-composition-patterns/SKILL.md",
+        "react-composition-patterns/AGENTS.md"
+      ]
     }
   ]
 }

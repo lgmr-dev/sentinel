@@ -43,6 +43,11 @@ these members. Report a member that you cannot reach, and a seat that started
 and did not reply. Do not replace that seat. If you can reach only one model
 family, report it. Do not substitute a model.
 
+When a seat reaches a usage limit, do not wait for the limit to reset.
+Continue with the other seats, and report the seat and the round where it
+stopped. From that round on, the seat gives no score and does not count for
+agreement. When no seat remains, stop and report the open findings.
+
 When the route lists its models, give them to `seat.mjs` with one
 `--available <provider>=<id>,<id>...` for each provider. Use the `provider`
 value of the seats file, such as `claude` for the T3 provider `claudeAgent`.
@@ -121,6 +126,7 @@ Rounds: 2
 ```
 
 If a delegate gives no score, write `no score`. Do not invent one.
+For a seat that stopped at a usage limit, write `usage limit`.
 If the PR is open, edit the description. Do not post a comment for this.
 If there is no such PR, put the same results in the final reply only.
 When `git config --get sentinel.attribution` prints `off`, do not put this
@@ -128,7 +134,7 @@ section in the PR. Put the results in the final reply only.
 
 If you agree with their recommendations, make the changes and request a fresh
 review after. Continue this process until all delegates are satisfied with the
-outcome, for at most 3 rounds. The user can set another limit in the request or
+outcome, for at most 10 rounds. The user can set another limit in the request or
 in their instructions. When the limit ends, report the open findings and let
 the user decide.
 
@@ -151,8 +157,9 @@ approach, or says "arena".
    Muse model. A seat with no `family` is not of another family. Give the
    judge the criteria and the plans, with labels such as "Plan A" and no model
    names. It scores each plan against each criterion. Start the judge as a new
-   delegate, not as a resumed seat, because a seat knows its own plan. If no
-   seat has another family, do not start a judge, and say so.
+   delegate, not as a resumed seat, because a seat knows its own plan. Take the
+   judge only from the seats that did not stop at a usage limit. If no seat has
+   another family, do not start a judge, and say so.
 4. Read each plan in full and score it yourself. If you and the judge pick
    different plans, read both reasons before you decide.
 5. Take the best plan as the base. Add the strong parts of the other plans to

@@ -14,11 +14,8 @@ of scope creep and don't be scared to push back.
 
 ## Budget
 
-- Default: 3 rounds total. Round 1 is full. Later rounds check only
-  changed code and open findings.
-- Extend to 5 only for security, permissions, auth, data loss, or
-  state/concurrency, while a blocker or should stays open with evidence. Or when
-  the user asks.
+- Default: 10 rounds total. Round 1 is full. Later rounds check only
+  changed code and open findings. The user can set another limit.
 - Stop early if a round returns only nits. Declined nits, comment/doc/format-only
   fixes, and deleting or trimming low-value tests need no new round.
 - One reviewer only. The reviewer must not start subagents or reviewers.
@@ -112,6 +109,12 @@ If no route runs any member, report the blocker. Do not substitute a model.
 Do not edit scoped files while review runs. Wait for the notice. Do not
 poll or start a second reviewer. Timeout, error, or no reply is not
 approval. On failure, cancel, verify stop, restart with the ledger.
+
+When the reviewer reaches a usage limit, do not wait for the limit to reset.
+Take the next member of the `reviewer` role that a route can start, report the
+switch, and continue with the ledger. In the PR line and the report, name
+each model and the round where it started. For a reviewer that the user named,
+or when no member remains, stop and report the open findings.
 
 Round 1 brief (T3 children and CLI reviewers get no history):
 

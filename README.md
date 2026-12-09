@@ -135,8 +135,8 @@ agent can also load each skill when its description fits the task.
 |---|---|---|
 | `full-send` | "full send" | The agent does the work, proves it, files the pull request and merges it when the checks of the branch protection pass. |
 | `full-stop` | "full stop" | The agent stops when the pull request is ready for you to merge. |
-| `review-loop` | "review loop" or "sol loop" | A reviewer from the `reviewer` role of the seats file reviews the change in a loop until both agents agree. A model of another family goes first. |
-| `council` | "council" | The seats of the `council` role review until they agree, for 3 rounds by default. The default seats are `fable`, `sol` and `muse`, each at high effort. Name fewer seats, other models, efforts or limits in the request. |
+| `review-loop` | "review loop" or "sol loop" | A reviewer from the `reviewer` role of the seats file reviews the change in a loop until both agents agree, for 10 rounds by default. A model of another family goes first. When the reviewer reaches a usage limit, the next member of the role continues. |
+| `council` | "council" | The seats of the `council` role review until they agree, for 10 rounds by default. A seat that reaches a usage limit stops, and the other seats continue. The default seats are `fable`, `sol` and `muse`, each at high effort. Name fewer seats, other models, efforts or limits in the request. |
 | `council` | "arena", or a design request to the council | Each model writes its own plan. A judge scores the plans without model names. The agent merges the best parts into one plan. |
 | `file-pr` | "file a PR" | The agent files a short pull request. |
 | `babysit-pr` | "babysit" | The agent watches CI and review bots and fixes real findings. |
@@ -211,6 +211,8 @@ The `ui` profile is for interface work.
 | `beast-ui` | One quality pass before handoff: audit, layout, typeset, polish and optimize |
 | `frontend-design` | Creative direction for a new interface |
 | `doc-view` | A readable HTML view of a Markdown document |
+| `react-best-practices` | Vercel performance rules for React and Next.js code |
+| `react-composition-patterns` | Vercel composition patterns for React components and APIs |
 
 Start new interface work with `impeccable craft` or `frontend-design`. Use an
 Impeccable command for one fix. Run `beast-ui` before you hand off.
@@ -322,7 +324,7 @@ Use a lower effort for `fable`:
 
 ## Updates
 
-A bot compares tstack, pstack, Impeccable and Frontend-design with their pins each
+A bot compares tstack, pstack, Impeccable, Frontend-design and the Vercel skills with their pins each
 Monday. When an imported file changes, the bot opens a draft pull request with
 the new pins and the full diff. It merges each upstream change into the
 Sentinel edits of that file. After you merge the pull request, pull this
