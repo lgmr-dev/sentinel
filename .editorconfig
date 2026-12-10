@@ -14,7 +14,6 @@ trim_trailing_whitespace = false
 [Makefile]
 indent_style = tab
 
-# Keep the bytes of imported files. See upstream/lock.json.
 [skills/**]
 insert_final_newline = unset
 trim_trailing_whitespace = unset

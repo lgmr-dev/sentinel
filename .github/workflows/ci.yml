@@ -13,7 +13,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Each runner has pwsh. Linux and macOS also test the bash installer.
   test:
     name: test
     strategy:
@@ -37,7 +36,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
-          fetch-depth: 0  # gitleaks reads the full history
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7
         with:
           node-version: "26.15.0"
@@ -86,8 +85,6 @@ jobs:
         if: github.event_name != 'pull_request'
         run: echo 'dependency review applies to pull requests only'
 
-  # Branch protection requires this check. It always runs, and it fails unless
-  # each job above passed.
   ci:
     name: ci
     needs: [test, lint, upstream, dependency_review]

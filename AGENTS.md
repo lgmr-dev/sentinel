@@ -1,14 +1,33 @@
-# Work on Sentinel
+# Sentinel
 
-Sentinel holds shared rules and skills for coding agents. Read `README.md`
-first.
+## Commands
 
-- `rules/AGENTS.md` holds the rules. The installers copy it into each host file
-  without a change. Edit the rules only when the user asks.
-- `tools/install` and `tools/install.ps1` must write the same bytes. Change
-  both in the same commit.
-- `upstream/lock.json` lists the files that come from other repositories.
-  After you edit one of these files, run `node tools/upstream.mjs --sync`.
-  Import a new revision with `node tools/upstream.mjs --update`.
-- Run `make test` before you push. CI also runs the tests on macOS and
-  Windows.
+- `make test` runs all tests. It needs Node 24 or later.
+- `node --test --test-global-setup=tests/tmpdir-setup.mjs tests/seat.test.mjs`
+  runs one test file.
+- `make lint` needs `shellcheck` and the network.
+- `make check` compares the imported files with `upstream/lock.json`.
+- `make eval ARGS="--case tldr-long-reply"` runs one eval case with your
+  Claude Code and Codex logins. It uses your plan. `--case` matches each case
+  name that contains the text.
+- `make hooks` turns on the privacy hooks of `tools/hooks` in a clone.
+- `node tools/upstream.mjs --update` imports new upstream revisions of the
+  files in `upstream/lock.json`.
+
+## Rules
+
+- Edit `rules/AGENTS.md` only when the user asks. The installers copy it into
+  each host file without a change.
+- Change `tools/install` and `tools/install.ps1` in the same commit. They must
+  write the same bytes. Without `pwsh`, `make test` skips the PowerShell
+  installer, but CI runs it.
+- Keep the write order of the output style in the installers. A first install
+  writes the hash file before `sentinel.md`. An update writes `sentinel.md`
+  first. Then the next run accepts an interrupted install.
+- Branch protection needs only the `ci` job of `.github/workflows/ci.yml`.
+  Add each new job to its `needs` list.
+- If a test fixture trips a gitleaks rule, allowlist that exact value in
+  `.gitleaks.toml`. Do not allowlist a whole path.
+- `tests/seat.test.mjs` reads the four JSON examples in the `## Seats` section
+  of `README.md`, in their order. Keep the `## Seats` and `## Updates`
+  headings.

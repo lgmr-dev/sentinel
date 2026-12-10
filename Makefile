@@ -1,4 +1,3 @@
-# Thin wrappers. CI runs the same commands.
 .PHONY: help test check lint hooks eval
 
 help: ## Show the targets

@@ -1,5 +1,3 @@
-# Use the default gitleaks rules. Do not allowlist a whole path. If a fixture
-# trips a rule, allowlist that exact value.
 [extend]
 useDefault = true
 

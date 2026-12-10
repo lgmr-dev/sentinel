@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// Import data only. Never run upstream scripts or install into a user profile.
 import fs from 'node:fs/promises';
 import { realpathSync } from 'node:fs';
 import os from 'node:os';

@@ -60,16 +60,14 @@ selected() { [[ ",$hosts," == *",$1,"* ]]; }
 
 [[ -n "$skills" ]] || die "--skills needs a list of profiles, or none"
 [[ "$skills" == none ]] && skills=''
-# Word splitting keeps this loop safe for an empty list on bash 3.2 (macOS).
+# Not an array: before 4.4, bash fails on an empty array with set -u.
+# https://git.savannah.gnu.org/cgit/bash.git/tree/CHANGES?h=bash-4.4
 for p in ${skills//,/ }; do
   grep -q "^$p " "$PROFILES" 2>/dev/null || die "unknown skill profile: $p"
 done
 all_skills=$(awk '!/^#/ && NF == 2 { print $2 }' "$PROFILES" | sort -u)
 skill_list=$(awk -v want=",$skills," '!/^#/ && NF == 2 && index(want, "," $1 ",") { print $2 }' "$PROFILES" | sort -u)
 
-# Each line is "<block kind> <target file>". The path is last because it can
-# contain spaces. A project gets one copy of the rules in AGENTS.md. Claude Code
-# reads CLAUDE.md, so that file imports AGENTS.md.
 targets() {
   if [[ "$scope" == global ]]; then
     selected codex && echo "rules ${CODEX_HOME:-$HOME/.codex}/AGENTS.md"
@@ -84,8 +82,6 @@ targets() {
   return 0
 }
 
-# Codex, Copilot CLI and OpenCode read .agents/skills. Claude Code and Kiro
-# each read their own folder.
 skill_roots() {
   local base=$HOME claude="${CLAUDE_CONFIG_DIR:-$HOME/.claude}" kiro="${KIRO_HOME:-$HOME/.kiro}"
   if [[ "$scope" == project ]]; then base=$dir claude="$dir/.claude" kiro="$dir/.kiro"; fi
@@ -102,8 +98,6 @@ printf '%s\n@AGENTS.md\n%s\n' "$BEGIN" "$END" > "$tmp/import"
 
 has_block() { [[ -f "$1" ]] && grep -q '^<!-- AGENT-RULES:BEGIN' "$1"; }
 
-# Write <target> with the block into <out>. Replace the first managed block and
-# drop duplicates, or append the block. Exit 3 means BEGIN without END.
 compose() {
   if has_block "$1"; then
     awk -v bf="$2" '
@@ -120,7 +114,6 @@ compose() {
   fi
 }
 
-# Write <target> without managed blocks into <out>. Exit 3 means BEGIN without END.
 strip_block() {
   awk '
     /^<!-- AGENT-RULES:BEGIN/ { skip = 1; next }
@@ -137,26 +130,21 @@ sha256() {
   fi
 }
 
-# Print "<sha256>  <path>" for each file in a skill folder, sorted by path.
 manifest() {
   (cd "$1" && find . -type f ! -name "$MARKER" | sed 's#^\./##' | sort | while IFS= read -r f; do
     printf '%s  %s\n' "$(sha256 "$f")" "$f"
   done)
 }
 
-# Sentinel v0.2.0 listed the folders that it installed in <root>/.sentinel-skills.json,
-# with the SHA-256 of each file. Print the names in that list.
 legacy_names() {
   if [[ -f "$1/$LEGACY" ]]; then awk -F'"' '/^    "[^"]+": \{$/ { print $2 }' "$1/$LEGACY"; fi
 }
 
-# Print the v0.2.0 hashes of one listed folder in the format of manifest().
 legacy_manifest() {
   awk -F'"' -v want="$2" '/^    "/ { cur = $2; next } /^      "/ && cur == want { print $2 "\t" $4 }' "$1/$LEGACY" |
     sort | awk -F'\t' '{ print $2 "  " $1 }'
 }
 
-# Print the names of the folders in <root> that Sentinel installed.
 owned_names() {
   local marker
   for marker in "$1"/*/"$MARKER"; do
@@ -165,8 +153,6 @@ owned_names() {
   legacy_names "$1"
 }
 
-# Print the state of an installed skill folder: missing, unowned, changed, owned,
-# or legacy (installed by Sentinel v0.2.0 and not changed since).
 skill_state() {
   local root name
   root=$(dirname "$1") name=$(basename "$1")
@@ -179,9 +165,6 @@ skill_state() {
   fi
 }
 
-# Replace the file <target> with <src> in one rename. An existing target keeps
-# its mode, also a read-only mode: the new file gets the mode after its content.
-# stat -c is GNU, stat -f is BSD and macOS.
 replace_file() {
   local next mode
   next=$(mktemp "$(dirname "$1")/.sentinel.XXXXXX")
@@ -242,17 +225,12 @@ if [[ "$rules" == 1 ]]; then
   done < <(targets)
 fi
 
-# Claude Code reads output styles from output-styles/. Sentinel owns sentinel.md
-# there when output-styles/.sentinel-owned holds its SHA-256, as for a skill folder.
 if [[ "$rules" == 1 ]] && selected claude; then
   style="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/output-styles/sentinel.md"
   if [[ "$scope" == project ]]; then style="$dir/.claude/output-styles/sentinel.md"; fi
   style_src="$ROOT/rules/output-style.md"
   style_owner="$(dirname "$style")/$MARKER"
   style_line="$(sha256 "$style_src")  sentinel.md"
-  # A first install writes the hash first, and an update writes the file first.
-  # So after an interruption, the next run finds a missing file, or a file that
-  # equals the source with an older hash.
   if [[ ! -e "$style" ]]; then style_state=missing
   elif [[ ! -f "$style_owner" ]]; then style_state=unowned
   elif [[ "$(cat "$style_owner")" == "$(sha256 "$style")  sentinel.md" ]] || cmp -s "$style" "$style_src"; then style_state=owned
@@ -315,7 +293,6 @@ while read -r root; do
       remove:owned|remove:legacy) rm -rf "$dest"; echo "removed:   $dest" ;;
     esac
   done
-  # A skill that Sentinel no longer ships leaves the machine with the next run.
   for name in $(owned_names "$root" | sort -u); do
     grep -qxF "$name" <<< "$all_skills" && continue
     dest="$root/$name"
@@ -326,7 +303,6 @@ while read -r root; do
       *) echo "refused:   $dest (retired, but changed after install)" >&2; status=1 ;;
     esac
   done
-  # Remove the v0.2.0 list when each folder in it has a marker or is gone.
   if [[ "$action" != check && -f "$root/$LEGACY" ]]; then
     left=''
     for name in $(legacy_names "$root"); do

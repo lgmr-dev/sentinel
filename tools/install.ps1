@@ -53,8 +53,6 @@ if ($Help) {
   exit 0
 }
 
-# Read and write raw UTF-8 without a BOM and without line-ending changes, so the
-# result is byte-identical to tools/install.
 function Read-Text([string]$path) {
   return (New-Object System.Text.UTF8Encoding($false)).GetString([System.IO.File]::ReadAllBytes($path))
 }
@@ -68,8 +66,6 @@ function Write-TextAtomic([string]$path, [string]$content) {
   if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
   $next = Join-Path $dir ('.sentinel.' + [Guid]::NewGuid().ToString('N'))
   Write-Text $next $content
-  # An existing file keeps its mode, as in tools/install. On Windows,
-  # [IO.File]::Replace keeps the attributes and the ACL.
   if ((Test-Path -LiteralPath $path) -and [Environment]::OSVersion.Platform -eq [PlatformID]::Unix) {
     [System.IO.File]::SetUnixFileMode($next, [System.IO.File]::GetUnixFileMode($path))
   }
@@ -94,8 +90,6 @@ function Test-HasBlock([string]$path) {
   return $false
 }
 
-# Return the lines of the file with the managed blocks replaced by $block. An
-# empty $block removes them. Throw on BEGIN without END.
 function Get-Composed([string]$path, [string]$block) {
   $raw = Read-Text $path
   if ($raw.EndsWith($LF)) { $raw = $raw.Substring(0, $raw.Length - 1) }
@@ -114,16 +108,12 @@ function Get-Composed([string]$path, [string]$block) {
   return $out.ToString()
 }
 
-# Return the lowercase SHA-256 of one file.
 function Get-Sha256([string]$path) {
   $sha = [System.Security.Cryptography.SHA256]::Create()
   try { return [BitConverter]::ToString($sha.ComputeHash([System.IO.File]::ReadAllBytes($path))).Replace('-', '').ToLowerInvariant() }
   finally { $sha.Dispose() }
 }
 
-# Return "<sha256>  <path>" for each file in a skill folder, sorted by path.
-# EnumerateFiles returns paths that start with $dir exactly as given. Other APIs
-# can expand a Windows short name such as RUNNER~1, and then the prefix differs.
 function Get-Manifest([string]$dir) {
   $base = $dir.TrimEnd('\', '/')
   $files = New-Object 'System.Collections.Generic.Dictionary[string,string]' -ArgumentList ([StringComparer]::Ordinal)
@@ -133,8 +123,6 @@ function Get-Manifest([string]$dir) {
   }
   $sorted = [string[]]@($files.Keys)
   [Array]::Sort($sorted, [StringComparer]::Ordinal)
-  # .NET hashes the bytes directly. Get-FileHash can be missing in Windows
-  # PowerShell 5.1 when PowerShell 7 started it.
   $sha = [System.Security.Cryptography.SHA256]::Create()
   $out = [System.Text.StringBuilder]::new()
   try {
@@ -146,8 +134,6 @@ function Get-Manifest([string]$dir) {
   return $out.ToString()
 }
 
-# Sentinel v0.2.0 listed the folders that it installed in <root>/.sentinel-skills.json,
-# with the SHA-256 of each file. Return name -> hashes in the format of Get-Manifest.
 function Get-Legacy([string]$root) {
   $result = New-Object 'System.Collections.Generic.Dictionary[string,string]' -ArgumentList ([StringComparer]::Ordinal)
   $path = Join-Path $root $Legacy
@@ -164,8 +150,6 @@ function Get-Legacy([string]$root) {
   return , $result
 }
 
-# Return the state of an installed skill folder: missing, unowned, changed, owned,
-# or legacy (installed by Sentinel v0.2.0 and not changed since).
 function Get-SkillState([string]$dest, $oldHashes) {
   if (-not (Test-Path -LiteralPath $dest)) { return 'missing' }
   $markerPath = Join-Path $dest $Marker
@@ -239,8 +223,6 @@ if ($Global) {
   if ($hostList -contains 'claude') { $targets += , @((Join-Path $Project 'CLAUDE.md'), 'import') }
 }
 
-# Codex, Copilot CLI and OpenCode read .agents/skills. Claude Code and Kiro
-# each read their own folder.
 $base = if ($Global) { $homeDir } else { $Project }
 $claudeDir = if ($Global) { Get-EnvOr 'CLAUDE_CONFIG_DIR' (Join-Path $homeDir '.claude') } else { Join-Path $Project '.claude' }
 $kiroDir = if ($Global) { Get-EnvOr 'KIRO_HOME' (Join-Path $homeDir '.kiro') } else { Join-Path $Project '.kiro' }
@@ -287,17 +269,12 @@ if (-not $NoRules) {
 }
 
 $action = if ($Check) { 'check' } elseif ($Remove) { 'remove' } else { 'write' }
-# Claude Code reads output styles from output-styles. Sentinel owns sentinel.md
-# there when output-styles/.sentinel-owned holds its SHA-256, as for a skill folder.
 if (-not $NoRules -and $hostList -contains 'claude') {
   $style = Join-Path $claudeDir 'output-styles/sentinel.md'
   $styleSrc = Join-Path $Root 'rules/output-style.md'
   $styleText = Read-Text $styleSrc
   $styleOwner = Join-Path $claudeDir "output-styles/$Marker"
   $styleLine = (Get-Sha256 $styleSrc) + "  sentinel.md$LF"
-  # A first install writes the hash first, and an update writes the file first.
-  # So after an interruption, the next run finds a missing file, or a file that
-  # equals the source with an older hash.
   $styleState = if (-not (Test-Path -LiteralPath $style)) { 'missing' }
   elseif (-not (Test-Path -LiteralPath $styleOwner -PathType Leaf)) { 'unowned' }
   elseif ((Read-Text $styleOwner) -ceq ((Get-Sha256 $style) + "  sentinel.md$LF") -or (Test-SameBytes $style $styleText)) { 'owned' }
@@ -356,7 +333,6 @@ foreach ($skillRoot in $skillRoots) {
       { $_ -in 'remove:owned', 'remove:legacy' } { Remove-Item -LiteralPath $dest -Recurse -Force; Write-Output "removed:   $dest" }
     }
   }
-  # A skill that Sentinel no longer ships leaves the machine with the next run.
   if (-not (Test-Path -LiteralPath $skillRoot)) { continue }
   $names = New-Object 'System.Collections.Generic.SortedSet[string]' -ArgumentList ([StringComparer]::Ordinal)
   foreach ($folder in @(Get-ChildItem -LiteralPath $skillRoot -Directory -Force | Where-Object { -not $_.Name.StartsWith('.') })) {
@@ -372,7 +348,6 @@ foreach ($skillRoot in $skillRoots) {
     elseif ($state -in 'owned', 'legacy') { Remove-Item -LiteralPath $dest -Recurse -Force; Write-Output "removed:   $dest (retired)" }
     else { [Console]::Error.WriteLine("refused:   $dest (retired, but changed after install)"); $status = 1 }
   }
-  # Remove the v0.2.0 list when each folder in it has a marker or is gone.
   $legacyPath = Join-Path $skillRoot $Legacy
   if ($action -ne 'check' -and (Test-Path -LiteralPath $legacyPath -PathType Leaf)) {
     $left = @($oldHashes.Keys | Where-Object {
