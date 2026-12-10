@@ -9,7 +9,7 @@ import test from 'node:test';
 import { run } from '../tools/upstream.mjs';
 import { propose } from '../tools/propose-upstream.mjs';
 
-process.env.GIT_CONFIG_GLOBAL = os.devNull;
+process.env.GIT_CONFIG_GLOBAL = path.join(os.tmpdir(), 'no-global-git-config');
 process.env.GIT_CONFIG_NOSYSTEM = '1';
 const encode = value => `${JSON.stringify(value, null, 2)}\n`;
 const sha256 = text => createHash('sha256').update(text).digest('hex');
