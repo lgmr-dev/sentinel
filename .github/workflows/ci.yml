@@ -70,8 +70,6 @@ jobs:
           node-version: "26.15.0"
       - name: Pinned upstream sources give the same files
         run: node tools/upstream.mjs --verify
-        env:
-          GH_TOKEN: ${{ github.token }}
 
   dependency_review:
     name: dependency-review
