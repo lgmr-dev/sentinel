@@ -9,60 +9,56 @@ import test from 'node:test';
 import { run } from '../tools/upstream.mjs';
 import { propose } from '../tools/propose-upstream.mjs';
 
-const pin = '1'.repeat(40), next = '2'.repeat(40);
+process.env.GIT_CONFIG_GLOBAL = path.join(os.tmpdir(), 'no-global-git-config');
+process.env.GIT_CONFIG_NOSYSTEM = '1';
 const encode = value => `${JSON.stringify(value, null, 2)}\n`;
-const blobId = text => createHash('sha1').update(`blob ${Buffer.byteLength(text)}\0${text}`).digest('hex');
+const sha256 = text => createHash('sha256').update(text).digest('hex');
 async function fixture(fn) {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'sentinel-import-'));
+  const upstream = await fs.mkdtemp(path.join(os.tmpdir(), 'sentinel-upstream-repo-'));
   try {
+    const git = (args, input) => execFileSync('git', args, { input, encoding: 'utf8', env: { ...process.env, GIT_DIR: upstream } }).trim();
+    git(['init', '--quiet', '--bare', '--object-format=sha1']);
+    const writeTree = files => {
+      const dirs = {}, lines = [];
+      for (const [file, value] of Object.entries(files)) {
+        const slash = file.indexOf('/');
+        if (slash >= 0) (dirs[file.slice(0, slash)] ??= {})[file.slice(slash + 1)] = value;
+        else {
+          const [mode, text] = typeof value === 'string' ? ['100644', value] : value;
+          lines.push(`${mode} blob ${git(['hash-object', '-w', '--no-filters', '--stdin'], text)}\t${file}\n`);
+        }
+      }
+      for (const [dir, nested] of Object.entries(dirs)) lines.push(`040000 tree ${writeTree(nested)}\t${dir}\n`);
+      return git(['mktree'], lines.join(''));
+    };
+    const release = files => {
+      const parent = git(['for-each-ref', '--format=%(objectname)', 'refs/heads/main']);
+      const commit = git(['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.test',
+        'commit-tree', writeTree(files), ...(parent ? ['-p', parent] : []), '-m', 'release']);
+      git(['update-ref', 'refs/heads/main', commit]);
+      return commit;
+    };
+    const versions = {
+      pin: { 'bundle/SKILL.md': 'Upstream intro\nWork steps.\nKeep original rules.\n', 'bundle/LICENSE': 'Original license\n', 'bundle/reference/obsolete.md': 'Old reference\n' },
+      next: { 'bundle/SKILL.md': 'Upstream intro\nWork steps.\nKeep new rules.\n', 'bundle/LICENSE': 'New license\n', 'bundle/reference/new.md': 'New reference\n' },
+    };
+    const pin = release(versions.pin), next = release(versions.next);
     await fs.mkdir(path.join(root, 'upstream'));
     const manifest = { version: 2, sources: [{ id: 'sample', repository: 'example/skills', ref: 'main', revision: pin,
       paths: { 'bundle/': 'skills/sample/' }, required: ['sample/SKILL.md', 'sample/LICENSE'] }] };
     const write = (name, text) => fs.writeFile(path.join(root, name), text);
     await write('upstream/imports.json', encode(manifest));
-    const versions = {
-      [pin]: { 'bundle/SKILL.md': 'Upstream intro\nWork steps.\nKeep original rules.\n', 'bundle/LICENSE': 'Original license\n', 'bundle/reference/obsolete.md': 'Old reference\n' },
-      [next]: { 'bundle/SKILL.md': 'Upstream intro\nWork steps.\nKeep new rules.\n', 'bundle/LICENSE': 'New license\n', 'bundle/reference/new.md': 'New reference\n' },
+    const remote = repository => {
+      assert.equal(repository, 'example/skills');
+      return pathToFileURL(upstream).href;
     };
-    const requests = [];
-    const fetchImpl = async (url, options) => {
-      requests.push(url);
-      if (url.endsWith('/commits/main')) return Response.json({ sha: next });
-      const raw = options?.headers?.Accept === 'application/vnd.github.raw+json';
-      if (url.includes('/git/blobs/')) {
-        if (!raw) return new Response('not raw', { status: 406 });
-        const text = Object.values(versions).flatMap(Object.values).find(value => blobId(value) === url.split('/').pop());
-        return new Response(text ?? '', { status: text === undefined ? 404 : 200 });
-      }
-      if (url.includes('/git/trees/')) {
-        const revision = url.match(/[12]{40}/)?.[0];
-        return Response.json({ truncated: false,
-          tree: Object.entries(versions[revision]).map(([file, text]) => ({ path: file, type: 'blob', mode: '100644', sha: blobId(text) })) });
-      }
-      const { pathname, searchParams } = new URL(url);
-      const name = pathname.split('/contents/')[1], revision = searchParams.get('ref');
-      if (!name || !(revision in versions)) throw new Error(`Unexpected request ${url}`);
-      if (!raw) return new Response('not raw', { status: 406 });
-      return new Response(versions[revision][name] ?? '', { status: name in versions[revision] ? 200 : 404 });
-    };
-    const invoke = (mode, transport = fetchImpl) => run({ root, mode, fetchImpl: transport });
-    await fn({ root, manifest, versions, requests, write, invoke, fetchImpl });
-  } finally { await fs.rm(root, { recursive: true, force: true }); }
-}
-async function requestsWithToken(f, mode) {
-  const sent = new Set();
-  const previous = process.env.GH_TOKEN;
-  process.env.GH_TOKEN = 'token-for-test';
-  try {
-    await f.invoke(mode, async (url, options) => {
-      const { host, pathname } = new URL(url);
-      sent.add(`${host} ${options.headers.Authorization} ${pathname.match(/\/git\/(\w+)\//)?.[1] ?? pathname.split('/')[4]}`);
-      return f.fetchImpl(url, options);
-    });
+    const invoke = (mode, transport = remote) => run({ root, mode, remote: transport });
+    await fn({ root, manifest, versions, next, release, write, invoke });
   } finally {
-    if (previous === undefined) delete process.env.GH_TOKEN; else process.env.GH_TOKEN = previous;
+    await fs.rm(root, { recursive: true, force: true });
+    await fs.rm(upstream, { recursive: true, force: true });
   }
-  return [...sent].sort();
 }
 async function snapshot(root) {
   const files = {};
@@ -110,7 +106,7 @@ test('updates lock revisions, additions and removals together, then stop changin
   await assert.rejects(fs.access(path.join(f.root, 'skills/sample/reference/obsolete.md')));
   assert.equal(await fs.readFile(path.join(f.root, 'skills/sample/reference/new.md'), 'utf8'), 'New reference\n');
   const manifest = JSON.parse(await fs.readFile(path.join(f.root, 'upstream/imports.json')));
-  assert.equal(manifest.sources[0].revision, next);
+  assert.equal(manifest.sources[0].revision, f.next);
   await f.invoke('check'); await f.invoke('verify');
   const before = await snapshot(f.root);
   await f.invoke('update');
@@ -125,19 +121,19 @@ test('edited imports and stale inputs fail offline checks without writing', asyn
   await assert.rejects(f.invoke('update'), /changed or missing/);
   assert.deepEqual(await snapshot(f.root), before);
   await f.write('skills/sample/LICENSE', 'Original license\n');
-  f.manifest.sources[0].revision = next;
+  f.manifest.sources[0].revision = f.next;
   await f.write('upstream/imports.json', encode(f.manifest));
   await assert.rejects(f.invoke('check'), /inputs changed/);
 }));
 
-test('sync keeps a Sentinel edit, and update merges the upstream change into it with a base from the API', async () => fixture(async f => {
+test('sync keeps a Sentinel edit, and update merges the upstream change into it with the base from the pinned revision', async () => fixture(async f => {
   await f.invoke('sync');
   const skill = path.join(f.root, 'skills/sample/SKILL.md');
   await f.write('skills/sample/SKILL.md', 'Sentinel intro\nWork steps.\nKeep original rules.\n');
   await f.invoke('sync');
   await f.invoke('check'); await f.invoke('verify');
   assert.equal(await fs.readFile(skill, 'utf8'), 'Sentinel intro\nWork steps.\nKeep original rules.\n');
-  assert.deepEqual(await requestsWithToken(f, 'update'), ['blobs', 'commits', 'contents', 'trees'].map(kind => `api.github.com Bearer token-for-test ${kind}`));
+  await f.invoke('update');
   assert.equal(await fs.readFile(skill, 'utf8'), 'Sentinel intro\nWork steps.\nKeep new rules.\n');
   await f.invoke('check'); await f.invoke('verify');
 }));
@@ -152,33 +148,27 @@ test('a conflict with a Sentinel edit fails checks until somebody resolves it', 
   await f.write('skills/sample/SKILL.md', 'Upstream intro\nWork steps.\nKeep new Sentinel rules.\n');
   await f.invoke('sync');
   await f.invoke('check'); await f.invoke('verify');
-  assert.equal(JSON.parse(await fs.readFile(path.join(f.root, 'upstream/lock.json'))).sources.sample, next);
+  assert.equal(JSON.parse(await fs.readFile(path.join(f.root, 'upstream/lock.json'))).sources.sample, f.next);
 }));
 
 const faults = {
   symlink: /Unsupported upstream entry/,
-  truncated: /Incomplete upstream tree/, missing: /Missing upstream path/, license: /Missing required import/,
-  collision: /Unowned destination/, network: /Upstream request failed \(503\)/, traversal: /Unsupported upstream entry/,
+  missing: /Missing upstream path/, license: /Missing required import/,
+  collision: /Unowned destination/, network: /Upstream git fetch failed/, traversal: /Unsupported upstream entry/,
 };
 for (const [fault, expected] of Object.entries(faults)) {
   test(`${fault}: invalid updates leave the entire bundle unchanged`, async () => fixture(async f => {
     await f.invoke('sync');
-    let transport = f.fetchImpl;
-    if (fault === 'symlink' || fault === 'truncated') transport = async (url, options) => {
-      const response = await f.fetchImpl(url, options);
-      if (!url.includes('/git/trees/')) return response;
-      const body = await response.json();
-      if (fault === 'symlink') body.tree[0].mode = '120000'; else body.truncated = true;
-      return Response.json(body);
-    };
-    if (fault === 'missing') f.versions[next] = {};
-    if (fault === 'license') delete f.versions[next]['bundle/LICENSE'];
-    if (fault === 'network') transport = async () => new Response('unavailable', { status: 503 });
+    let transport;
+    if (fault === 'symlink') f.release({ ...f.versions.next, 'bundle/link': ['120000', 'SKILL.md'] });
+    if (fault === 'missing') f.release({});
+    if (fault === 'license') f.release({ 'bundle/SKILL.md': f.versions.next['bundle/SKILL.md'] });
+    if (fault === 'network') transport = () => pathToFileURL(path.join(f.root, 'missing-remote')).href;
     if (fault === 'collision') {
       await fs.mkdir(path.join(f.root, 'skills/sample/reference'), { recursive: true });
       await f.write('skills/sample/reference/new.md', 'User file\n');
     }
-    if (fault === 'traversal') f.versions[next]['bundle/../../outside'] = 'escape';
+    if (fault === 'traversal') f.release({ ...f.versions.next, 'bundle/../../outside': 'escape' });
     const before = await snapshot(f.root);
     await assert.rejects(f.invoke('update', transport), expected);
     assert.deepEqual(await snapshot(f.root), before);
@@ -207,32 +197,14 @@ test('concurrent imports stop without removing the first lock', async () => fixt
 
 test('online verification rejects changed bytes even if local hashes still match', async () => fixture(async f => {
   await f.invoke('sync');
-  f.versions[pin]['bundle/LICENSE'] = 'Different upstream bytes\n';
+  const lock = JSON.parse(await fs.readFile(path.join(f.root, 'upstream/lock.json')));
+  lock.files['skills/sample/LICENSE'].sha256 = sha256('Different upstream bytes\n');
+  await f.write('upstream/lock.json', encode(lock));
+  await f.write('skills/sample/LICENSE', 'Different upstream bytes\n');
+  await f.invoke('check');
   const before = await snapshot(f.root);
   await assert.rejects(f.invoke('verify'), /differ from the lock/);
   assert.deepEqual(await snapshot(f.root), before);
-}));
-
-test('online verification asks only the API, with GH_TOKEN, and downloads no file that it already has', async () => fixture(async f => {
-  await f.invoke('sync');
-  assert.deepEqual(await requestsWithToken(f, 'verify'), ['api.github.com Bearer token-for-test trees']);
-}));
-
-test('online verification reads anonymously when the upstream organization refuses the token by IP allow list', async () => fixture(async f => {
-  await f.invoke('sync');
-  const refusal = { message: 'Although you appear to have the correct authorization credentials, the `example` organization has an IP allow list enabled, and your IP address is not permitted to access this resource.' };
-  const previous = process.env.GH_TOKEN;
-  process.env.GH_TOKEN = 'token-for-test';
-  const sent = [];
-  try {
-    await f.invoke('verify', async (url, options) => {
-      sent.push(options.headers.Authorization ?? 'anonymous');
-      return options.headers.Authorization ? Response.json(refusal, { status: 403 }) : f.fetchImpl(url, options);
-    });
-  } finally {
-    if (previous === undefined) delete process.env.GH_TOKEN; else process.env.GH_TOKEN = previous;
-  }
-  assert.deepEqual(sent, ['Bearer token-for-test', 'anonymous']);
 }));
 
 test('the tool runs its CLI only as the entry module, and an import does not fail when argv names no file', () => {
@@ -243,22 +215,18 @@ test('the tool runs its CLI only as the entry module, and an import does not fai
   assert.deepEqual([imported.status, imported.stdout, imported.stderr], [0, '', '']);
 });
 
-test('the CLI runs through a symlink and uses the token of gh when GH_TOKEN is not set', { skip: process.platform === 'win32' }, async () => fixture(async f => {
+test('the CLI runs through a symlink', { skip: process.platform === 'win32' }, async () => fixture(async f => {
+  await f.invoke('sync');
   await fs.mkdir(path.join(f.root, 'tools'));
   await fs.copyFile(fileURLToPath(new URL('../tools/upstream.mjs', import.meta.url)), path.join(f.root, 'tools/upstream.mjs'));
   await fs.symlink(path.join(f.root, 'tools/upstream.mjs'), path.join(f.root, 'upstream-link.mjs'));
-  await fs.mkdir(path.join(f.root, 'bin'));
-  await fs.writeFile(path.join(f.root, 'bin/gh'), '#!/bin/sh\n[ "$*" = "auth token --hostname github.com" ] && echo token-from-gh\n', { mode: 0o755 });
-  await f.write('stub.mjs', "globalThis.fetch = async (url, options) => { process.stderr.write(`request ${options.headers.Authorization}\\n`); return new Response('', { status: 503 }); };\n");
-  const { GH_TOKEN, ...env } = process.env;
-  const result = spawnSync(process.execPath, ['--import', pathToFileURL(path.join(f.root, 'stub.mjs')).href, path.join(f.root, 'upstream-link.mjs'), '--sync'],
-    { encoding: 'utf8', env: { ...env, PATH: `${path.join(f.root, 'bin')}${path.delimiter}${env.PATH}` } });
-  assert.match(result.stderr, /^request Bearer token-from-gh$/m);
+  const result = spawnSync(process.execPath, [path.join(f.root, 'upstream-link.mjs'), '--check'], { encoding: 'utf8' });
+  assert.deepEqual([result.status, result.stdout], [0, 'Import hashes and inputs match\n']);
 }));
 
 test('unrelated upstream commits do not create pin-only update noise', async () => fixture(async f => {
   await f.invoke('sync');
-  f.versions[next] = { ...f.versions[pin], 'outside-bundle.md': 'Unrelated change\n' };
+  f.release({ ...f.versions.pin, 'outside-bundle.md': 'Unrelated change\n' });
   const before = await snapshot(f.root);
   await f.invoke('update');
   assert.deepEqual(await snapshot(f.root), before);

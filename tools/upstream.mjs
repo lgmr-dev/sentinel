@@ -10,7 +10,6 @@ import { fileURLToPath } from 'node:url';
 const manifestPath = 'upstream/imports.json';
 const lockPath = 'upstream/lock.json';
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
-const blobId = bytes => createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
 const json = value => Buffer.from(`${JSON.stringify(value, null, 2)}\n`);
 const fail = message => { throw new Error(message); };
 const safe = name => typeof name === 'string' && /^[A-Za-z0-9_.\/-]+$/.test(name)
@@ -72,12 +71,13 @@ async function merge(ours, base, theirs) {
   } finally { await fs.rm(dir, { recursive: true, force: true }); }
 }
 
-export async function run({ root, mode, fetchImpl = fetch }) {
+export async function run({ root, mode, remote = repository => `https://github.com/${repository}.git` }) {
   if (!['check', 'verify', 'sync', 'update'].includes(mode)) fail('Use --check, --verify, --sync or --update');
   root = await fs.realpath(root);
   const writing = mode === 'sync' || mode === 'update';
   const guard = path.join(root, '.upstream-sync.local');
   if (writing) await fs.mkdir(guard);
+  let store;
   try {
     const config = await inputs(root);
     const oldBytes = await read(root, lockPath);
@@ -88,43 +88,30 @@ export async function run({ root, mode, fetchImpl = fetch }) {
       if (JSON.stringify(old.inputs) !== JSON.stringify(config.hashes)) fail('Import inputs changed; run --sync');
       return 'Import hashes and inputs match';
     }
-    let total = 0;
-    async function download(url, limit = 8 * 1024 * 1024) {
-      const headers = { 'User-Agent': 'sentinel-upstream' };
-      if (url.startsWith('https://api.github.com/') && process.env.GH_TOKEN) headers.Authorization = `Bearer ${process.env.GH_TOKEN}`;
-      if (/^https:\/\/api\.github\.com\/repos\/[^/]+\/[^/]+\/(git\/blobs|contents)\//.test(url)) headers.Accept = 'application/vnd.github.raw+json';
-      const request = () => fetchImpl(url, { redirect: 'error', signal: AbortSignal.timeout(60000), headers });
-      let response = await request();
-      let refusal = response.ok ? '' : await response.text();
-      // https://docs.github.com/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/managing-allowed-ip-addresses-for-your-organization
-      if (response.status === 403 && headers.Authorization && refusal.includes('IP allow list')) {
-        delete headers.Authorization;
-        response = await request();
-        refusal = response.ok ? '' : await response.text();
-      }
-      if (!response.ok) fail(`Upstream request failed (${response.status}): ${url} ${refusal.slice(0, 300)}`.trimEnd());
-      const chunks = []; let size = 0;
-      for await (const chunk of response.body) {
-        size += chunk.length; total += chunk.length;
-        if (size > limit || total > 64 * 1024 * 1024) fail('Upstream response too large');
-        chunks.push(Buffer.from(chunk));
-      }
-      return Buffer.concat(chunks);
-    }
-    const api = async suffix => JSON.parse(await download(`https://api.github.com/repos/${suffix}`));
+    store = await fs.mkdtemp(path.join(os.tmpdir(), 'sentinel-upstream-'));
+    const git = args => {
+      const result = spawnSync('git', args, { maxBuffer: 64 * 1024 * 1024, timeout: 120000, env: { ...process.env, GIT_DIR: store, GIT_TERMINAL_PROMPT: '0' } });
+      if (result.status !== 0) fail(`Upstream git ${args[0]} failed: ${(result.error?.message ?? result.stderr.toString()).trim().slice(0, 300)}`);
+      return result.stdout;
+    };
+    const fetchCommit = (repository, revision) => {
+      git(['fetch', '--quiet', '--depth', '1', '--no-tags', '--end-of-options', remote(repository), revision]);
+      return git(['rev-parse', '--verify', 'FETCH_HEAD^{commit}']).toString().trim();
+    };
     const files = {}, output = new Map(), conflicts = [];
+    git(['init', '--quiet', '--bare', '--object-format=sha1']);
     for (const source of config.manifest.sources) {
       const priorRevision = source.revision;
-      if (mode === 'update') {
-        const commit = await api(`${source.repository}/commits/${encodeURIComponent(source.ref)}`);
-        if (!/^[0-9a-f]{40}$/.test(commit.sha)) fail('Invalid upstream revision');
-        source.revision = commit.sha;
-      }
-      const tree = await api(`${source.repository}/git/trees/${source.revision}?recursive=1`);
-      if (tree.truncated || !Array.isArray(tree.tree)) fail('Incomplete upstream tree');
+      const revision = fetchCommit(source.repository, mode === 'update' ? source.ref : source.revision);
+      if (mode !== 'update' && revision !== source.revision) fail(`Invalid upstream revision: ${source.revision}`);
+      source.revision = revision;
+      const tree = git(['ls-tree', '-r', '-z', '--full-tree', source.revision]).toString().split('\0').filter(Boolean).map(line => {
+        const tab = line.indexOf('\t'), [entryMode, type, sha] = line.slice(0, tab).split(' ');
+        return { path: line.slice(tab + 1), mode: entryMode, type, sha };
+      });
       const selected = new Map();
       for (const [from, to] of Object.entries(source.paths)) {
-        const entries = tree.tree.filter(item => from.endsWith('/') ? item.path.startsWith(from) && item.type !== 'tree' : item.path === from);
+        const entries = tree.filter(item => from.endsWith('/') ? item.path.startsWith(from) : item.path === from);
         if (!entries.length) fail(`Missing upstream path: ${from}`);
         for (const entry of entries) {
           if (!safe(entry.path) || entry.type !== 'blob' || !['100644', '100755'].includes(entry.mode) || !/^[0-9a-f]{40}$/.test(entry.sha)) fail(`Unsupported upstream entry: ${entry.path}`);
@@ -139,10 +126,7 @@ export async function run({ root, mode, fetchImpl = fetch }) {
       const downloads = new Map(), originals = new Map();
       for (const [dest, entry] of selected) {
         const from = entry.path;
-        if (!downloads.has(from)) {
-          const ours = await read(root, dest);
-          downloads.set(from, ours && blobId(ours) === entry.sha ? ours : await download(`https://api.github.com/repos/${source.repository}/git/blobs/${entry.sha}`));
-        }
+        if (!downloads.has(from)) downloads.set(from, git(['cat-file', 'blob', entry.sha]));
         const original = downloads.get(from);
         if (old?.sources[source.id] === source.revision && old.files[dest]?.path === from
           && (old.files[dest].sha256 !== sha(original) || old.files[dest].executable !== (entry.mode === '100755'))) {
@@ -151,6 +135,7 @@ export async function run({ root, mode, fetchImpl = fetch }) {
         originals.set(dest, original);
       }
       const previous = Object.entries(old?.files || {}).filter(([, entry]) => entry.source === source.id);
+      let baseFetched = false;
       if (mode === 'update' && previous.length === selected.size && previous.every(([dest, entry]) =>
         originals.has(dest) && sha(originals.get(dest)) === entry.sha256
         && entry.path === selected.get(dest).path && entry.executable === (selected.get(dest).mode === '100755'))) source.revision = priorRevision;
@@ -161,7 +146,8 @@ export async function run({ root, mode, fetchImpl = fetch }) {
         if (ours && sha(ours) !== prior.sha256) {
           if (sha(theirs) === prior.sha256) bytes = ours;
           else {
-            const base = await download(`https://api.github.com/repos/${source.repository}/contents/${prior.path}?ref=${old.sources[source.id]}`);
+            if (!baseFetched) { fetchCommit(source.repository, old.sources[source.id]); baseFetched = true; }
+            const base = git(['cat-file', 'blob', `${old.sources[source.id]}:${prior.path}`]);
             if (sha(base) !== prior.sha256) fail(`Pinned upstream bytes differ from the lock: ${dest}`);
             const merged = await merge(ours, base, theirs);
             bytes = merged.bytes;
@@ -219,7 +205,10 @@ export async function run({ root, mode, fetchImpl = fetch }) {
       throw error;
     }
     return `Imported ${Object.keys(files).length} files; ${changed.length} changed`;
-  } finally { if (writing) await fs.rmdir(guard); }
+  } finally {
+    if (writing) await fs.rmdir(guard);
+    if (store) await fs.rm(store, { recursive: true, force: true });
+  }
 }
 
 const isMain = import.meta.main ?? (() => {
@@ -229,11 +218,6 @@ const isMain = import.meta.main ?? (() => {
 if (isMain) {
   try {
     if (process.argv.length !== 3) fail('Usage: node tools/upstream.mjs --check|--verify|--sync|--update');
-    const mode = process.argv[2].replace(/^--/, '');
-    if (mode !== 'check' && !process.env.GH_TOKEN) {
-      const gh = spawnSync('gh', ['auth', 'token', '--hostname', 'github.com'], { encoding: 'utf8' });
-      if (gh.status === 0 && gh.stdout.trim()) process.env.GH_TOKEN = gh.stdout.trim();
-    }
-    console.log(await run({ root: fileURLToPath(new URL('../', import.meta.url)), mode }));
+    console.log(await run({ root: fileURLToPath(new URL('../', import.meta.url)), mode: process.argv[2].replace(/^--/, '') }));
   } catch (error) { console.error(`upstream: ${error.message}`); process.exitCode = 1; }
 }
