@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// Imports are data; no upstream code runs here.
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { run } from './upstream.mjs';

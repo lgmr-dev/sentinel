@@ -177,8 +177,8 @@ async function sandbox(auth) {
     await fs.mkdir(path.join(home, '.config', 'muse'));
     await fs.writeFile(path.join(home, '.config', 'muse', 'auth.json'), auth.muse, { mode: 0o600 });
   }
-  // Apps reach the real accounts of the Codex login, such as GitHub.
-  await fs.writeFile(path.join(home, '.codex', 'config.toml'), '[features]\napps = false\n');
+  const codexConfigWithoutAccountApps = '[features]\napps = false\n';
+  await fs.writeFile(path.join(home, '.codex', 'config.toml'), codexConfigWithoutAccountApps);
   const clis = {};
   for (const cli of loggedClis) {
     clis[cli] = spawnSync('sh', ['-c', `command -v ${cli}`], { encoding: 'utf8' }).stdout.trim();
@@ -268,10 +268,7 @@ function readTrace(host, text, code) {
   return { final: message?.item?.text ?? '', model: null, error, usage: completed?.usage ?? null };
 }
 
-// Claude Code gives the lines of a Monitor or a background command to the
-// model, but not to the stream-json trace. Add them as tool results, so that
-// the checks and the judges see them.
-async function backgroundOutput(out, traceFile) {
+async function addBackgroundOutputMissingFromTrace(out, traceFile) {
   const all = parse(out);
   const init = all.find(e => e.type === 'system' && e.subtype === 'init');
   const files = new Map(all.filter(e => e.subtype === 'task_notification' && e.output_file).map(e => [e.task_id, e.output_file]));
@@ -408,7 +405,7 @@ async function trial(ctx, testCase, target, arm, index) {
     const command = agentCommand(target, testCase.prompt, box);
     const traceFile = path.join(outDir, 'trace.jsonl');
     const agent = await run(command.cmd, command.args, { cwd: box.work, env: box.env, input: command.input, timeout: testCase.timeout ?? 900, stdout: traceFile });
-    if (target.host === 'claude') agent.out += await backgroundOutput(agent.out, traceFile);
+    if (target.host === 'claude') agent.out += await addBackgroundOutputMissingFromTrace(agent.out, traceFile);
     const trace = readTrace(target.host, agent.out, agent.code);
     const finalFile = path.join(outDir, 'final.md');
     await fs.writeFile(finalFile, trace.final);

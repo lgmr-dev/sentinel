@@ -1,11 +1,7 @@
-# Local files, such as the lock of tools/upstream.mjs.
 *.local
 
-# OS cruft.
 .DS_Store
 
-# Local agent state.
 .claude/
 
-# Eval results and traces.
 evals/results/
