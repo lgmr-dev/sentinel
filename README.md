@@ -220,21 +220,10 @@ for one model family.
 
 ## Updates
 
-Pull this repository. If a Patrol playbook still names `sol-loop`, do the
-steps below in this order. Otherwise, run the installer again.
-
-After the installer removes `sol-loop`, the old playbook ends each run as
-`Incomplete`. The scheduled run reads `tools/patrol/` from `origin/HEAD`, so a
-local copy has no effect.
-
-1. Pause the scheduled task.
-2. Run the installer.
-3. Copy the new `playbook.md` and `patrol.mjs` to `tools/patrol/` in each
-   repository, and merge them into the default branch. Copy both, because an
-   old `patrol.mjs` refuses the review value `review-loop`.
-4. Make sure that your `seats.json` defines the lead and each seat that
-   `patrol.json` names.
-5. Start the scheduled task again.
+Pull this repository and run the installer again with the options of your
+install. Before you update, read the
+[release notes](https://github.com/lgmr-dev/sentinel/releases). Some releases
+need more steps.
 
 ## Known limits
 
@@ -246,9 +235,11 @@ local copy has no effect.
 - T3 Code does not show Kiro skills in its `/` and `$` menus
   ([pingdotgg/t3code#31645](https://github.com/pingdotgg/t3code/issues/31645)).
   The Kiro session still lists them.
-- If a Kiro custom agent does not see the skills, add a `skill://` entry for
-  the skills folder of your install to its `resources`. For a global install,
-  the entry is `skill://~/.kiro/skills/*/SKILL.md`.
+- A Kiro custom agent gets the installed skills without a `skill://` entry
+  ([kirodotdev/Kiro#11019](https://github.com/kirodotdev/Kiro/issues/11019)).
+  The [Kiro skills page](https://kiro.dev/docs/skills/) says the opposite, and
+  [kirodotdev/Kiro#11515](https://github.com/kirodotdev/Kiro/issues/11515)
+  tracks that docs fault.
 
 ## Change Sentinel
 
