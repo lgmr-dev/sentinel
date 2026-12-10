@@ -9,14 +9,16 @@ import test from 'node:test';
 import { run } from '../tools/upstream.mjs';
 import { propose } from '../tools/propose-upstream.mjs';
 
+process.env.GIT_CONFIG_GLOBAL = os.devNull;
+process.env.GIT_CONFIG_NOSYSTEM = '1';
 const encode = value => `${JSON.stringify(value, null, 2)}\n`;
 const sha256 = text => createHash('sha256').update(text).digest('hex');
 async function fixture(fn) {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'sentinel-import-'));
   const upstream = await fs.mkdtemp(path.join(os.tmpdir(), 'sentinel-upstream-repo-'));
   try {
-    const git = (args, input) => execFileSync('git', ['-C', upstream, ...args], { input, encoding: 'utf8' }).trim();
-    git(['init', '--quiet', '--bare']);
+    const git = (args, input) => execFileSync('git', args, { input, encoding: 'utf8', env: { ...process.env, GIT_DIR: upstream } }).trim();
+    git(['init', '--quiet', '--bare', '--object-format=sha1']);
     const writeTree = files => {
       const dirs = {}, lines = [];
       for (const [file, value] of Object.entries(files)) {

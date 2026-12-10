@@ -90,16 +90,16 @@ export async function run({ root, mode, remote = repository => `https://github.c
     }
     store = await fs.mkdtemp(path.join(os.tmpdir(), 'sentinel-upstream-'));
     const git = args => {
-      const result = spawnSync('git', ['-C', store, ...args], { maxBuffer: 64 * 1024 * 1024, timeout: 120000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } });
+      const result = spawnSync('git', args, { maxBuffer: 64 * 1024 * 1024, timeout: 120000, env: { ...process.env, GIT_DIR: store, GIT_TERMINAL_PROMPT: '0' } });
       if (result.status !== 0) fail(`Upstream git ${args[0]} failed: ${(result.error?.message ?? result.stderr.toString()).trim().slice(0, 300)}`);
       return result.stdout;
     };
     const fetchCommit = (repository, revision) => {
-      git(['fetch', '--quiet', '--depth', '1', '--no-tags', remote(repository), revision]);
+      git(['fetch', '--quiet', '--depth', '1', '--no-tags', '--end-of-options', remote(repository), revision]);
       return git(['rev-parse', '--verify', 'FETCH_HEAD^{commit}']).toString().trim();
     };
     const files = {}, output = new Map(), conflicts = [];
-    git(['init', '--quiet', '--bare']);
+    git(['init', '--quiet', '--bare', '--object-format=sha1']);
     for (const source of config.manifest.sources) {
       const priorRevision = source.revision;
       const revision = fetchCommit(source.repository, mode === 'update' ? source.ref : source.revision);
@@ -135,6 +135,7 @@ export async function run({ root, mode, remote = repository => `https://github.c
         originals.set(dest, original);
       }
       const previous = Object.entries(old?.files || {}).filter(([, entry]) => entry.source === source.id);
+      let baseFetched = false;
       if (mode === 'update' && previous.length === selected.size && previous.every(([dest, entry]) =>
         originals.has(dest) && sha(originals.get(dest)) === entry.sha256
         && entry.path === selected.get(dest).path && entry.executable === (selected.get(dest).mode === '100755'))) source.revision = priorRevision;
@@ -145,7 +146,7 @@ export async function run({ root, mode, remote = repository => `https://github.c
         if (ours && sha(ours) !== prior.sha256) {
           if (sha(theirs) === prior.sha256) bytes = ours;
           else {
-            fetchCommit(source.repository, old.sources[source.id]);
+            if (!baseFetched) { fetchCommit(source.repository, old.sources[source.id]); baseFetched = true; }
             const base = git(['cat-file', 'blob', `${old.sources[source.id]}:${prior.path}`]);
             if (sha(base) !== prior.sha256) fail(`Pinned upstream bytes differ from the lock: ${dest}`);
             const merged = await merge(ours, base, theirs);
@@ -205,8 +206,8 @@ export async function run({ root, mode, remote = repository => `https://github.c
     }
     return `Imported ${Object.keys(files).length} files; ${changed.length} changed`;
   } finally {
-    if (store) await fs.rm(store, { recursive: true, force: true });
     if (writing) await fs.rmdir(guard);
+    if (store) await fs.rm(store, { recursive: true, force: true });
   }
 }
 
