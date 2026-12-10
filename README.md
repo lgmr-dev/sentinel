@@ -235,11 +235,14 @@ need more steps.
 - T3 Code does not show Kiro skills in its `/` and `$` menus
   ([pingdotgg/t3code#31645](https://github.com/pingdotgg/t3code/issues/31645)).
   The Kiro session still lists them.
-- A Kiro custom agent gets the installed skills without a `skill://` entry
+- By default, a Kiro custom agent gets the installed skills without a
+  `skill://` entry
   ([kirodotdev/Kiro#11019](https://github.com/kirodotdev/Kiro/issues/11019)).
-  The [Kiro skills page](https://kiro.dev/docs/skills/) says the opposite, and
-  [kirodotdev/Kiro#11515](https://github.com/kirodotdev/Kiro/issues/11515)
-  tracks that docs fault.
+  If you set `chat.disableInheritingDefaultResources` to `true`, add an entry
+  such as `skill://~/.kiro/skills/*/SKILL.md` to the `resources` of the agent.
+  The [Kiro skills page](https://kiro.dev/docs/skills/) says that a custom
+  agent always needs the entry
+  ([kirodotdev/Kiro#11515](https://github.com/kirodotdev/Kiro/issues/11515)).
 
 ## Change Sentinel
 
