@@ -8,8 +8,8 @@
 - `make lint` needs `shellcheck` and the network.
 - `make check` compares the imported files with `upstream/lock.json`.
 - `make eval ARGS="--case tldr-long-reply"` runs one eval case with your
-  Claude Code and Codex logins. It uses your plan. `--case` matches each case
-  name that contains the text.
+  Claude Code and Codex logins. It uses your plan. Run it only when the task
+  allows that use. `--case` matches each case name that contains the text.
 - `make hooks` turns on the privacy hooks of `tools/hooks` in a clone.
 - `node tools/upstream.mjs --update` imports new upstream revisions of the
   files in `upstream/lock.json`.
@@ -17,7 +17,8 @@
 ## Rules
 
 - Edit `rules/AGENTS.md` only when the user asks. The installers copy it into
-  each host file without a change.
+  each host file without a change. A change reaches the machines of the owner
+  only through a release, because their dotfiles install the latest release.
 - Change `tools/install` and `tools/install.ps1` in the same commit. They must
   write the same bytes. Without `pwsh`, `make test` skips the PowerShell
   installer, but CI runs it.
