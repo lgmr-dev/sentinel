@@ -15,7 +15,7 @@ lint: ## Check the shell scripts, privacy, the patrol copies and the STE prose
 	@cmp skills/patrol/scripts/patrol.mjs tools/patrol/patrol.mjs
 	@cmp skills/patrol/playbook.md tools/patrol/playbook.md
 	@cmp skills/patrol/prompts/scan.md tools/patrol/prompts/scan.md
-	@npx --yes --package agent-ste@0.5.4 ste-lint rules/AGENTS.md AGENTS.md README.md THIRD_PARTY.md SECURITY.md skills/untangle/SKILL.md skills/tldr/SKILL.md skills/cleanup/SKILL.md skills/no-comments/SKILL.md skills/verify-pr/SKILL.md skills/verify-pr/references/blame.md skills/patrol/SKILL.md skills/featuremap/SKILL.md rules/output-style.md evals/README.md
+	@npx --yes --package agent-ste@0.5.4 ste-lint rules/AGENTS.md AGENTS.md README.md THIRD_PARTY.md SECURITY.md skills/untangle/SKILL.md skills/tldr/SKILL.md skills/last-call/SKILL.md skills/cleanup/SKILL.md skills/no-comments/SKILL.md skills/verify-pr/SKILL.md skills/verify-pr/references/blame.md skills/patrol/SKILL.md skills/featuremap/SKILL.md rules/output-style.md evals/README.md
 
 hooks: ## Use the Git hooks of tools/hooks in this clone
 	@git config core.hooksPath tools/hooks

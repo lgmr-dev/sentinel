@@ -11,7 +11,7 @@ exception, because their source has no license file.
 | impeccable | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | Apache 2.0, with `NOTICE.md` |
 | frontend-design | [anthropics/skills](https://github.com/anthropics/skills/tree/main/skills/frontend-design) | Apache 2.0 |
 | react-best-practices (from `vercel-react-best-practices`), react-composition-patterns (from `vercel-composition-patterns`) | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | MIT (declared, no license file upstream) |
-| beast-ui, cleanup, doc-view, featuremap, no-comments, patrol, tldr, untangle, verify-pr | Sentinel | MIT |
+| beast-ui, cleanup, doc-view, featuremap, last-call, no-comments, patrol, tldr, untangle, verify-pr | Sentinel | MIT |
 
 The README of vercel-labs/agent-skills and the frontmatter of each skill
 declare the MIT license.
