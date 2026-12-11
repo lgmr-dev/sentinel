@@ -207,6 +207,14 @@ test('online verification rejects changed bytes even if local hashes still match
   assert.deepEqual(await snapshot(f.root), before);
 }));
 
+test('a fetch starts no background git maintenance that can rewrite the shallow file during the next fetch', async () => fixture(async f => {
+  await f.invoke('sync');
+  const trace = path.join(f.root, 'git-trace.log');
+  process.env.GIT_TRACE = trace;
+  try { await f.invoke('verify'); } finally { delete process.env.GIT_TRACE; }
+  assert.doesNotMatch(await fs.readFile(trace, 'utf8'), /git maintenance run/);
+}));
+
 test('the tool runs its CLI only as the entry module, and an import does not fail when argv names no file', () => {
   const tool = new URL('../tools/upstream.mjs', import.meta.url);
   const started = spawnSync(process.execPath, [fileURLToPath(tool)], { encoding: 'utf8' });
