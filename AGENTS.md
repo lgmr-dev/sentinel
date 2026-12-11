@@ -22,15 +22,15 @@
   repository owner only through a published GitHub release. Their dotfiles
   install the latest release.
 - Change `tools/install` and `tools/install.ps1` in the same commit. They must
-  write the same bytes. Without `pwsh`, `make test` skips the PowerShell
-  installer, but CI runs it.
+  write the same bytes. Without `pwsh`, `make test` on Linux or macOS skips
+  the PowerShell installer, but CI runs it.
 - Keep the write order of the output style in the installers. A first install
   writes `.sentinel-owned` before `sentinel.md`. An update writes
   `sentinel.md` first. Then the next run accepts an interrupted install.
 - Branch protection needs only the `ci` job of `.github/workflows/ci.yml`.
-  Add each new job to its `needs` list and to the result check in its step.
+  Add each new job to the `needs` list of the `ci` job and to the result check
+  in its step.
 - If a test fixture trips a gitleaks rule, allowlist that exact value in
   `.gitleaks.toml`. Do not allowlist a whole path.
 - `tests/seat.test.mjs` reads the four JSON examples in the `## Seats` section
-  of `README.md`, in their order. Keep the `## Seats` and `## Updates`
-  headings.
+  of `README.md`, in their order. Keep the `## Seats` heading.
