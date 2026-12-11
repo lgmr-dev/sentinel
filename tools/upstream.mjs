@@ -95,7 +95,7 @@ export async function run({ root, mode, remote = repository => `https://github.c
       return result.stdout;
     };
     const fetchCommit = (repository, revision) => {
-      git(['fetch', '--quiet', '--depth', '1', '--no-tags', '--end-of-options', remote(repository), revision]);
+      git(['fetch', '--quiet', '--depth', '1', '--no-tags', '--no-auto-maintenance', '--end-of-options', remote(repository), revision]);
       return git(['rev-parse', '--verify', 'FETCH_HEAD^{commit}']).toString().trim();
     };
     const files = {}, output = new Map(), conflicts = [];
