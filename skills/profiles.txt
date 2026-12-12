@@ -6,6 +6,7 @@ core council
 core file-pr
 core full-send
 core full-stop
+core last-call
 core leaving-pr-comments
 core modernize
 core no-comments
