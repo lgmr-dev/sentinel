@@ -108,6 +108,31 @@ uses the runs of each model, with and without the skill:
 `make eval` prints the same table after a run. For a tier, run each case 3
 times for each arm: `ARGS="--ab --runs 3 --no-early-stop"`.
 
+## Method
+
+Follow these steps for an A/B run that decides if a skill ships:
+
+1. Before the runs, write the ship rule and a limit on revisions of the case.
+   An example rule is "Ship at the tier Trusted". The rule also says how a run
+   with the status `error` counts, for example as a fail. Do not change the
+   rule after you see a result. Record each change to the case or the method
+   as a deviation, with its reason, before the next runs.
+2. Run the **without** arm first, with `--ab --arms without --case <name>`.
+   A run of one arm runs each model 3 times. When fewer than 2 models have a
+   **without** run with the status `fail`, the case cannot reach Trusted.
+   Make the case harder, and run this step again on the new case. When the
+   case still has this ceiling at the revision limit, stop. The skill does not
+   ship.
+3. Use only the results of the last revision of the case. Run
+   `--ab --arms with --case <name>`, and ignore the tier that this run prints.
+   Join the rows of the `runs.jsonl` files of both arms into one
+   `runs.jsonl` in a new folder. Give that folder to `tools/trust.mjs`.
+4. For the gain, `tools/trust.mjs` uses only runs with the status `pass` or
+   `fail`. When a run prints `Stopped early`, complete the arm before you use
+   its results. Count each run that started, and report the count of errors
+   and timeouts next to the tier. Do not remove a run from the totals because
+   of its result.
+
 ## Results of 31 October 2026
 
 An A/B snapshot on 5 models at xhigh: Opus 5.5, Haiku 5.5, Sol 6.1, Terra 6.1
