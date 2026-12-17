@@ -128,10 +128,10 @@ Follow these steps for an A/B run that decides if a skill ships:
    Join the rows of the `runs.jsonl` files of both arms into one
    `runs.jsonl` in a new folder. Give that folder to `tools/trust.mjs`.
 4. For the gain, `tools/trust.mjs` uses only runs with the status `pass` or
-   `fail`. When a usage limit stops an arm early, complete the arm before you
-   use its results. Count each run that started, and report the count of
-   errors and timeouts next to the tier. Do not remove a run from the totals
-   because of its result.
+   `fail`. When a run prints `Stopped early`, complete the arm before you use
+   its results. Count each run that started, and report the count of errors
+   and timeouts next to the tier. Do not remove a run from the totals because
+   of its result.
 
 ## Results of 31 October 2026
 
