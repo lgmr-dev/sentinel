@@ -113,7 +113,7 @@ times for each arm: `ARGS="--ab --runs 3 --no-early-stop"`.
 Follow these steps for an A/B run that decides if a skill ships:
 
 1. Before the runs, write the ship rule and a limit on revisions of the case.
-   An example rule is "Ship at the tier Trusted." The rule also says how a run
+   An example rule is "Ship at the tier Trusted". The rule also says how a run
    with the status `error` counts, for example as a fail. Do not change the
    rule after you see a result. Record each change to the case or the method
    as a deviation, with its reason, before the next runs.
