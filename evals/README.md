@@ -112,24 +112,24 @@ times for each arm: `ARGS="--ab --runs 3 --no-early-stop"`.
 
 Follow these steps for an A/B run that decides if a skill ships:
 
-1. Write the ship rule before the runs, for example "Ship when the tier is
-   Trusted." Do not change the rule after you see a result. Record each change
-   to the case or the method as a deviation, with its reason, before the next
-   runs.
+1. Before the runs, write the ship rule and a limit on revisions of the case.
+   An example rule is "Ship at the tier Trusted." Do not change the rule
+   after you see a result. Record each change to the case or the method as a
+   deviation, with its reason, before the next runs.
 2. Run the **without** arm first, with `--ab --arms without --case <name>`.
-   When 4 or more of the 5 models pass each **without** run, the case cannot
-   reach Trusted. Make the case harder, and run this step again on the new
-   case. Use only the results of one revision of the case.
-3. Then run `--ab --arms with --case <name>`. Join the rows of the
-   `runs.jsonl` files of both arms into one `runs.jsonl` in a new folder.
-   Give that folder to `tools/trust.mjs`.
-4. Count each run that started, also a run that ended with an error or a
-   timeout. `tools/trust.mjs` leaves these runs out of the gain, so report
-   their count next to the tier. Do not remove a run from the totals because
-   of its result.
-
-To learn if one part of a skill helps, run `--ab --arms with --case <name>`
-once with that part and once without it.
+   A run of one arm runs each model 3 times. When fewer than 2 models have a
+   failed **without** run, the case cannot reach Trusted. Make the case
+   harder, and run this step again on the new case. When the case still has
+   this ceiling at the revision limit, stop. The skill does not ship.
+3. Use only the results of the last revision of the case. Run
+   `--ab --arms with --case <name>`, and ignore the tier that this run prints.
+   Join the rows of the `runs.jsonl` files of both arms into one
+   `runs.jsonl` in a new folder. Give that folder to `tools/trust.mjs`.
+4. For the gain, `tools/trust.mjs` uses only runs with the status `pass` or
+   `fail`. Write in the ship rule how a run with the status `error` counts,
+   for example as a fail. Count each run that started, and report the count
+   of errors and timeouts next to the tier. Do not remove a run from the
+   totals because of its result.
 
 ## Results of 31 October 2026
 
