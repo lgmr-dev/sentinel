@@ -249,6 +249,13 @@ need more steps.
 
 [AGENTS.md](AGENTS.md) gives the commands and the rules for a change.
 
+[`.github/rulesets/`](.github/rulesets/) holds the desired rulesets of this
+repository. A checked-in file does not prove the live settings. One exception
+applies: the owner's scheduled maintenance agent merges Renovate PRs with the
+owner's credentials, and only while the `Protect main: review` and
+`Protect main: owner updates` rulesets are disabled. It never uses `--admin` or
+a bypass. `Protect main: integrity` and `Protect release tags` stay active.
+
 ## License
 
 Sentinel uses the [MIT license](LICENSE). The imported skills keep their
