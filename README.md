@@ -161,15 +161,17 @@ roles that you change. The other entries and roles come from the defaults.
   lists its models. The T3 Code list can leave out the newest model. Then the
   seat takes the newest listed model.
 - An entry with a `model` and no `track` is a pin.
-- The GPT seat `sol` is now `astra`, with the model `gpt-6.3-astra` and the
-  track `gpt-*-astra`. If your file, or the `lead` or `council.seats` of a
-  Patrol config, names `sol`, change it to `astra`. Also change the `model`
-  and `track` that your entry sets.
 - When you change a `model` or a `provider`, also write a `family`. When the
   new model has another family, also write its `provider`.
 - The Claude CLI and Muse list no models, so these seats use the `model` of
   the entry. Run the installer again to get new default IDs. A `model` in your
   file does not change until you edit it.
+
+The GPT seat `sol` is now `astra`, with the model `gpt-6.3-astra` and the
+track `gpt-*-astra`. If your file, or the `lead` or `council.seats` of a
+Patrol config, names `sol`, change it to `astra`. Also change the `model` and
+`track` that your entry sets. When the Patrol `lead` changes its model, run the
+scheduled Patrol task on that model too.
 
 To check your file, run this command in the skills folder of your host. It
 prints the seats of `council`, or the error. For `review-loop`, use `reviewer`
