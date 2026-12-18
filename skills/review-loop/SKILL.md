@@ -47,8 +47,8 @@ missing or pre-failing checks in the brief.
 Pick the reviewer from the seats file. `seat.mjs` is in the `council` skill
 folder next to this skill folder. Run it as
 `node <council skill folder>/scripts/seat.mjs resolve reviewer ...`.
-The trigger "sol loop" names this skill, not the seat `sol`. The reviewer
-comes from the `reviewer` role. To get Sol, the user names Sol.
+The trigger "sol loop" names this skill, not a seat. The reviewer comes from
+the `reviewer` role.
 
 - If the user names the reviewer by provider, model, and effort, use it. Do
   not run `seat.mjs`.
@@ -56,8 +56,8 @@ comes from the `reviewer` role. To get Sol, the user names Sol.
   seat name of the seats file, take the other fields from that entry.
 - If the user gives only a seat name of the seats file, run
   `seat.mjs resolve reviewer --names <name>`.
-- If the user names only a Sol version, such as "Sol 6.1", run
-  `seat.mjs resolve reviewer --names sol`. Put the version in place of `*` in
+- If the user names only an Astra version, such as "Astra 6.3", run
+  `seat.mjs resolve reviewer --names astra`. Put the version in place of `*` in
   its `track`, and start only that ID. For another one-run change, name the
   reviewer by provider, model, and effort.
 - If the user names a reviewer that is neither a seat name of the seats file nor a model ID, report it and start no

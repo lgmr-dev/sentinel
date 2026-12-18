@@ -83,7 +83,7 @@ PR with a Codex agent.
   "models": {
     "opus": { "provider": "claude", "model": "claude-opus-5-5", "track": "claude-opus-*", "family": "claude", "effort": "high" },
     "fable": { "provider": "claude", "model": "claude-fable-5-2", "track": "claude-fable-*", "family": "claude", "effort": "high" },
-    "sol": { "provider": "codex", "model": "gpt-6.2-sol", "track": "gpt-*-sol", "family": "gpt", "effort": "high" },
+    "astra": { "provider": "codex", "model": "gpt-6.3-astra", "track": "gpt-*-astra", "family": "gpt", "effort": "high" },
     "muse": { "provider": "muse", "model": "muse-wonder-full-1.0", "track": "muse-wonder-full-*", "family": "muse", "effort": "high" }
   }
 }
@@ -103,7 +103,7 @@ other template values are safe defaults.
 | --- | --- | --- |
 | `forge` | `kind` (`github`, `gitlab` or `azure`) and `base`. GitLab adds `api_url` and `project_id`, and the host needs `PATROL_GITLAB_TOKEN`. Azure DevOps adds `organization`, `project`, `repository`, `work_item_type` and `closed_state`. | `github`, `main` |
 | `mode` | `demo`, `full-stop`, `full-send` or `paused` | `demo` |
-| `lead`, `council.seats` | Seat names from `seats.json` | Lead `opus`, seats `fable`, `sol` and `muse` |
+| `lead`, `council.seats` | Seat names from `seats.json` | Lead `opus`, seats `fable`, `astra` and `muse` |
 | `review` | `review-loop`, `both` or `council`: the review of the patch | `both` |
 | `scan.max_findings` | The most new defects in one run | 10 |
 | `budget` | `plans_per_run`, `fixes_per_day` and `council_calls_per_run` | 2, 1, 60 |

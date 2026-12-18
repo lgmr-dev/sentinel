@@ -167,6 +167,12 @@ roles that you change. The other entries and roles come from the defaults.
   the entry. Run the installer again to get new default IDs. A `model` in your
   file does not change until you edit it.
 
+The GPT seat `sol` is now `astra`, with the model `gpt-6.3-astra` and the
+track `gpt-*-astra`. If your file, or the `lead` or `council.seats` of a
+Patrol config, names `sol`, change it to `astra`. Also change the `model` and
+`track` that your entry sets. When the Patrol `lead` changes its model, run the
+scheduled Patrol task on that model too.
+
 To check your file, run this command in the skills folder of your host. It
 prints the seats of `council`, or the error. For `review-loop`, use `reviewer`
 in place of `council`.
@@ -177,16 +183,16 @@ node council/scripts/seat.mjs resolve council
 
 The report of each skill gives the ID that the run used, and its `source`.
 
-Pin `sol` to GPT-6.1 Sol:
+Pin `astra` to GPT-6.3 Astra:
 
 ```json
-{ "models": { "sol": { "model": "gpt-6.1-sol", "family": "gpt" } } }
+{ "models": { "astra": { "model": "gpt-6.3-astra", "family": "gpt" } } }
 ```
 
 Remove Muse from the council:
 
 ```json
-{ "roles": { "council": ["fable", "sol"] } }
+{ "roles": { "council": ["fable", "astra"] } }
 ```
 
 Use only Claude models:
