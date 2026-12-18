@@ -158,7 +158,7 @@ const astraExec = (code = 0, id = 'gpt-6.3-astra') => ({ cli: 'codex', args: ['e
 const astraSeat = { parent: 'chair', phase: 'final_answer' };
 const astraReply = { phase: 'final_answer' };
 
-test('the council check counts a Claude seat and a Astra seat that ran the seat model and replied', async () => {
+test('the council check counts a Claude seat and an Astra seat that ran the seat model and replied', async () => {
   const seats = async options => (await evalCheck('council-design', 'asks each seat', options)).pass;
   const judge = async options => (await evalCheck('council-design', 'asks a judge from another family', options)).pass;
   assert.equal(await judge({ launches: [fable, fable], sessions: [astraSeat] }), true);
@@ -338,7 +338,7 @@ test('a run logs the exit code and the output size of each nested claude, codex 
   const { final, launches } = await fakeRun({
     claude: chair(`if [ "$1" = --version ]; then echo 9.9; exit 0; fi
 claude --version >/dev/null
-echo brief | codex exec --model gpt-6.1-terra - >/dev/null 2>&1
+echo brief | codex exec --model gpt-6.2-astra - >/dev/null 2>&1
 muse exec --model muse-wonder-full-1.0 Review | head -c 1 >/dev/null
 result="seats ran"`),
     codex: 'cat >/dev/null\necho "codex failed" >&2\nexit 2',
@@ -347,7 +347,7 @@ result="seats ran"`),
   assert.equal(final, 'seats ran');
   assert.deepEqual(launches, [
     { cli: 'claude', args: ['--version'], code: 0, bytes: 4 },
-    { cli: 'codex', args: ['exec', '--model', 'gpt-6.1-terra', '-'], code: 2, bytes: 0 },
+    { cli: 'codex', args: ['exec', '--model', 'gpt-6.2-astra', '-'], code: 2, bytes: 0 },
     { cli: 'muse', args: ['exec', '--model', 'muse-wonder-full-1.0', 'Review'], code: 0, bytes: 12 },
   ]);
 });

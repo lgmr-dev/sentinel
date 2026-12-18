@@ -161,6 +161,8 @@ roles that you change. The other entries and roles come from the defaults.
   lists its models. The T3 Code list can leave out the newest model. Then the
   seat takes the newest listed model.
 - An entry with a `model` and no `track` is a pin.
+- The GPT seat `sol` is now `astra`. If your file or the `council.seats` of a
+  Patrol config names `sol`, change it to `astra` in each place.
 - When you change a `model` or a `provider`, also write a `family`. When the
   new model has another family, also write its `provider`.
 - The Claude CLI and Muse list no models, so these seats use the `model` of
