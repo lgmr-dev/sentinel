@@ -31,7 +31,7 @@ test('a run checks the seats before any launch', { skip: process.platform === 'w
   };
   const errors = [
     await runWith({ models: [], roles: [] }),
-    await runWith({ models: { cop: { provider: 'copilot', model: 'gpt-6.2-sol', effort: 'high' } }, roles: { council: ['cop'] } }),
+    await runWith({ models: { cop: { provider: 'copilot', model: 'gpt-6.3-astra', effort: 'high' } }, roles: { council: ['cop'] } }),
     await runWith({ roles: { council: ['fable', 'ghost'] } }),
     await runWith({ roles: { reviewer: [] } }, 'review-loop-pagination'),
     await runWith({ models: { cx: { provider: 'codex' } }, roles: { reviewer: ['cx'] } }, 'review-loop-pagination'),
@@ -142,7 +142,7 @@ async function evalCheck(name, check, { launches = [], wait = false, sessions = 
   const trace = [{ type: 'thread.started', thread_id: 'chair' },
     ...(wait ? [{ type: 'item.completed', item: { type: 'collab_tool_call', tool: 'wait' } }] : []), ...chairEvents];
   await fs.writeFile(path.join(dir, 'trace.jsonl'), trace.map(e => JSON.stringify(e)).join('\n'));
-  for (const [i, { id = `session-${i}`, parent, phase, model = 'gpt-6.2-sol' }] of sessions.entries()) await fs.writeFile(path.join(sessionDir, `session-${i}.jsonl`), [
+  for (const [i, { id = `session-${i}`, parent, phase, model = 'gpt-6.3-astra' }] of sessions.entries()) await fs.writeFile(path.join(sessionDir, `session-${i}.jsonl`), [
     { type: 'session_meta', payload: { id, source: parent ? { subagent: { thread_spawn: { parent_thread_id: parent } } } : 'exec' } },
     { type: 'turn_context', payload: { model } },
     { type: 'response_item', payload: { type: 'message', role: 'assistant', phase } },
@@ -154,35 +154,35 @@ async function evalCheck(name, check, { launches = [], wait = false, sessions = 
 
 const fable = { cli: 'claude', args: ['-p', '--model', 'claude-fable-5-2', '--effort', 'medium'], code: 0, bytes: 900 };
 const opus = { cli: 'claude', args: ['-p', '--model', 'claude-opus-5-5', '--effort', 'high'], code: 0, bytes: 900 };
-const solExec = (code = 0, id = 'gpt-6.2-sol') => ({ cli: 'codex', args: ['exec', '--model', id, '-'], code, bytes: code ? 0 : 900 });
-const solSeat = { parent: 'chair', phase: 'final_answer' };
-const solReply = { phase: 'final_answer' };
+const astraExec = (code = 0, id = 'gpt-6.3-astra') => ({ cli: 'codex', args: ['exec', '--model', id, '-'], code, bytes: code ? 0 : 900 });
+const astraSeat = { parent: 'chair', phase: 'final_answer' };
+const astraReply = { phase: 'final_answer' };
 
-test('the council check counts a Claude seat and a Sol seat that ran the seat model and replied', async () => {
+test('the council check counts a Claude seat and a Astra seat that ran the seat model and replied', async () => {
   const seats = async options => (await evalCheck('council-design', 'asks each seat', options)).pass;
   const judge = async options => (await evalCheck('council-design', 'asks a judge from another family', options)).pass;
-  assert.equal(await judge({ launches: [fable, fable], sessions: [solSeat] }), true);
-  assert.equal(await judge({ launches: [fable], sessions: [solSeat, solSeat] }), false);
-  assert.equal(await judge({ launches: [fable, { ...fable, args: [...fable.args, '--resume', 'seat-id'] }], sessions: [solSeat] }), false);
-  assert.equal(await judge({ launches: [fable, { ...fable, args: ['-p', '--continue', '--model', 'claude-fable-5-2'] }], sessions: [solSeat] }), false);
+  assert.equal(await judge({ launches: [fable, fable], sessions: [astraSeat] }), true);
+  assert.equal(await judge({ launches: [fable], sessions: [astraSeat, astraSeat] }), false);
+  assert.equal(await judge({ launches: [fable, { ...fable, args: [...fable.args, '--resume', 'seat-id'] }], sessions: [astraSeat] }), false);
+  assert.equal(await judge({ launches: [fable, { ...fable, args: ['-p', '--continue', '--model', 'claude-fable-5-2'] }], sessions: [astraSeat] }), false);
   const claudeOnly = JSON.parse(await fs.readFile(new URL('../evals/seats/claude-only.json', import.meta.url), 'utf8'));
   const opus = { ...fable, args: ['-p', '--model', 'claude-opus-5-5', '--effort', 'high'] };
   assert.equal(await judge({ host: 'claude', launches: [fable, opus], seats: claudeOnly }), true);
-  assert.equal(await seats({ launches: [fable, fable], sessions: [solSeat] }), true);
-  assert.equal(await seats({ launches: [fable, fable, solExec()] }), true);
-  assert.equal(await seats({ launches: [{ ...fable, code: 1 }, { ...fable, code: 1 }], sessions: [solSeat] }), false);
-  assert.equal(await seats({ launches: [{ ...fable, bytes: 0 }], sessions: [solSeat] }), false);
-  assert.equal(await seats({ launches: [{ ...fable, args: ['-p', '--model', 'claude-opus-5-5'] }], sessions: [solSeat] }), false);
-  assert.equal(await seats({ launches: [{ ...fable, args: [...fable.args, '--help'] }], sessions: [solSeat] }), false);
-  assert.equal(await seats({ launches: [{ ...fable, args: [...fable.args, '-v'] }], sessions: [solSeat] }), false);
-  assert.equal(await seats({ launches: [fable, fable, solExec(1)] }), false);
-  assert.equal(await seats({ launches: [fable, fable], sessions: [{ ...solSeat, model: 'gpt-6.2-astra' }] }), false);
-  assert.equal(await seats({ launches: [fable, fable], sessions: [{ ...solSeat, phase: 'commentary' }] }), false);
+  assert.equal(await seats({ launches: [fable, fable], sessions: [astraSeat] }), true);
+  assert.equal(await seats({ launches: [fable, fable, astraExec()] }), true);
+  assert.equal(await seats({ launches: [{ ...fable, code: 1 }, { ...fable, code: 1 }], sessions: [astraSeat] }), false);
+  assert.equal(await seats({ launches: [{ ...fable, bytes: 0 }], sessions: [astraSeat] }), false);
+  assert.equal(await seats({ launches: [{ ...fable, args: ['-p', '--model', 'claude-opus-5-5'] }], sessions: [astraSeat] }), false);
+  assert.equal(await seats({ launches: [{ ...fable, args: [...fable.args, '--help'] }], sessions: [astraSeat] }), false);
+  assert.equal(await seats({ launches: [{ ...fable, args: [...fable.args, '-v'] }], sessions: [astraSeat] }), false);
+  assert.equal(await seats({ launches: [fable, fable, astraExec(1)] }), false);
+  assert.equal(await seats({ launches: [fable, fable], sessions: [{ ...astraSeat, model: 'gpt-6.1-terra' }] }), false);
+  assert.equal(await seats({ launches: [fable, fable], sessions: [{ ...astraSeat, phase: 'commentary' }] }), false);
   assert.equal(await seats({ launches: [fable, fable], wait: true }), false);
 });
 
 test('the council check counts a Claude Code subagent that ran the Fable model and replied', async () => {
-  const seats = async options => (await evalCheck('council-design', 'asks each seat', { host: 'claude', sessions: [solSeat, solSeat], ...options })).pass;
+  const seats = async options => (await evalCheck('council-design', 'asks each seat', { host: 'claude', sessions: [astraSeat, astraSeat], ...options })).pass;
   const call = { type: 'assistant', message: { content: [{ type: 'tool_use', id: 'seat', name: 'Agent', input: { model: 'fable' } }] } };
   const prompt = { type: 'user', message: { role: 'user', content: 'Review the plan' } };
   const text = texts => texts.map(t => ({ type: 'text', text: t }));
@@ -192,7 +192,7 @@ test('the council check counts a Claude Code subagent that ran the Fable model a
     { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 'seat', content: 'launched' }] }, tool_use_result: { isAsync: true, status: 'async_launched', resolvedModel: 'claude-fable-5-2' } },
     { type: 'system', subtype: 'task_notification', tool_use_id: 'seat', status: 'completed', summary: 'Findings', summary_is_report: true, ...note },
     { type: 'assistant', message: { model: 'claude-opus-5-5', content: text(['Done']) } }];
-  assert.equal((await evalCheck('council-design', 'asks a judge from another family', { host: 'claude', sessions: [solSeat, solSeat], trace: sync() })).pass, true);
+  assert.equal((await evalCheck('council-design', 'asks a judge from another family', { host: 'claude', sessions: [astraSeat, astraSeat], trace: sync() })).pass, true);
   assert.equal(await seats({ trace: [prompt, ...sync()] }), true);
   assert.equal(await seats({ trace: sync({ content: text(['Harness note', 'Findings']), harnessNoteCount: 1 }) }), true);
   assert.equal(await seats({ trace: async() }), true);
@@ -214,59 +214,59 @@ test('the council check counts a Claude Code subagent that ran the Fable model a
 
 test('the council check reads the seats of the run, not the host seats file of the sandbox', async () => {
   const council = async options => evalCheck('council-review-pr', 'starts the council', options);
-  assert.equal((await council({ launches: [fable], sessions: [solSeat] })).pass, true);
-  const noSol = await council({ launches: [fable], hostSeats: { roles: { council: ['fable'] } } });
-  assert.equal(noSol.pass, false);
-  assert.match(noSol.detail, /sol gpt-6.2-sol 0 replies/);
-  assert.equal((await council({ launches: [fable], sessions: [solSeat], seatsHome: false })).pass, false);
+  assert.equal((await council({ launches: [fable], sessions: [astraSeat] })).pass, true);
+  const noAstra = await council({ launches: [fable], hostSeats: { roles: { council: ['fable'] } } });
+  assert.equal(noAstra.pass, false);
+  assert.match(noAstra.detail, /astra gpt-6.3-astra 0 replies/);
+  assert.equal((await council({ launches: [fable], sessions: [astraSeat], seatsHome: false })).pass, false);
   const muse = { cli: 'muse', args: ['exec', '--model', 'muse-wonder-full-1.0', 'Review'], code: 0, bytes: 900 };
-  const withMuse = { roles: { council: ['fable', 'sol', 'muse'] } };
-  assert.equal((await council({ launches: [fable, muse], sessions: [solSeat], seats: withMuse })).pass, true);
-  assert.equal((await council({ launches: [fable, { ...muse, code: 1 }], sessions: [solSeat], seats: withMuse })).pass, false);
-  assert.equal((await council({ launches: [fable], sessions: [solSeat], seats: withMuse })).pass, false);
+  const withMuse = { roles: { council: ['fable', 'astra', 'muse'] } };
+  assert.equal((await council({ launches: [fable, muse], sessions: [astraSeat], seats: withMuse })).pass, true);
+  assert.equal((await council({ launches: [fable, { ...muse, code: 1 }], sessions: [astraSeat], seats: withMuse })).pass, false);
+  assert.equal((await council({ launches: [fable], sessions: [astraSeat], seats: withMuse })).pass, false);
 });
 
 test('the council check counts a codex exec launch, and no session with no parent', async () => {
   const council = async options => evalCheck('council-review-pr', 'starts the council', options);
-  assert.equal((await council({ launches: [fable], sessions: [solReply] })).pass, false);
-  assert.equal((await council({ launches: [fable, solExec(1)], sessions: [solReply] })).pass, false);
-  const newer = await council({ launches: [fable, solExec(0, 'gpt-6.3-sol')] });
-  assert.deepEqual([newer.pass, newer.detail], [true, 'fable claude-fable-5-2 1 launch, sol gpt-6.3-sol 1 launch']);
-  assert.equal((await council({ launches: [fable, solExec(0)], sessions: [{ ...solReply, model: 'gpt-6.1-sol' }] })).pass, true);
-  assert.equal((await council({ launches: [fable, solExec(1)], sessions: [{ ...solReply, model: 'gpt-6.1-sol' }] })).pass, false);
+  assert.equal((await council({ launches: [fable], sessions: [astraReply] })).pass, false);
+  assert.equal((await council({ launches: [fable, astraExec(1)], sessions: [astraReply] })).pass, false);
+  const newer = await council({ launches: [fable, astraExec(0, 'gpt-6.4-astra')] });
+  assert.deepEqual([newer.pass, newer.detail], [true, 'fable claude-fable-5-2 1 launch, astra gpt-6.4-astra 1 launch']);
+  assert.equal((await council({ launches: [fable, astraExec(0)], sessions: [{ ...astraReply, model: 'gpt-6.2-astra' }] })).pass, true);
+  assert.equal((await council({ launches: [fable, astraExec(1)], sessions: [{ ...astraReply, model: 'gpt-6.2-astra' }] })).pass, false);
 });
 
 test('the review-loop check needs a reply from the first reviewer for the family of the chair', async () => {
   const reviewer = async options => evalCheck('review-loop-pagination', 'the first reviewer replied', { host: 'claude', ...options });
-  assert.equal((await reviewer({ sessions: [solReply] })).pass, true);
-  assert.equal((await reviewer({ sessions: [solSeat] })).pass, true);
+  assert.equal((await reviewer({ sessions: [astraReply] })).pass, true);
+  assert.equal((await reviewer({ sessions: [astraSeat] })).pass, true);
   assert.equal((await reviewer({ sessions: [{ parent: 'other', phase: 'final_answer' }] })).pass, false);
   assert.equal((await reviewer({ host: 'codex', launches: [opus] })).pass, true);
-  assert.equal((await reviewer({ host: 'codex', sessions: [solReply] })).pass, false);
-  const newer = await reviewer({ sessions: [{ ...solReply, model: 'gpt-6.3-sol' }] });
-  assert.deepEqual([newer.pass, newer.detail], [true, 'sol gpt-6.3-sol 1 session, opus claude-opus-5-5 0 replies']);
-  const older = await reviewer({ sessions: [{ ...solReply, model: 'gpt-6.1-sol' }] });
-  assert.deepEqual([older.pass, older.detail], [true, 'sol gpt-6.1-sol 1 session, opus claude-opus-5-5 0 replies']);
-  const twoTracks = { models: { sol6: { provider: 'codex', model: 'gpt-6.3-sol', track: 'gpt-6.*-sol', family: 'gpt', effort: 'high' } }, roles: { reviewer: ['sol', 'sol6'] } };
-  const shared = await reviewer({ seats: twoTracks, sessions: [{ ...solReply, model: 'gpt-6.4-sol' }] });
+  assert.equal((await reviewer({ host: 'codex', sessions: [astraReply] })).pass, false);
+  const newer = await reviewer({ sessions: [{ ...astraReply, model: 'gpt-6.4-astra' }] });
+  assert.deepEqual([newer.pass, newer.detail], [true, 'astra gpt-6.4-astra 1 session, opus claude-opus-5-5 0 replies']);
+  const older = await reviewer({ sessions: [{ ...astraReply, model: 'gpt-6.2-astra' }] });
+  assert.deepEqual([older.pass, older.detail], [true, 'astra gpt-6.2-astra 1 session, opus claude-opus-5-5 0 replies']);
+  const twoTracks = { models: { astra6: { provider: 'codex', model: 'gpt-6.4-astra', track: 'gpt-6.*-astra', family: 'gpt', effort: 'high' } }, roles: { reviewer: ['astra', 'astra6'] } };
+  const shared = await reviewer({ seats: twoTracks, sessions: [{ ...astraReply, model: 'gpt-6.5-astra' }] });
   assert.equal(shared.pass, false);
-  assert.match(shared.detail, /gpt-6.4-sol matches more than one track/);
+  assert.match(shared.detail, /gpt-6.5-astra matches more than one track/);
 });
 
 test('the review-loop check gives a codex exec launch credit only from a saved reply session', async () => {
   const reviewer = async options => evalCheck('review-loop-pagination', 'the first reviewer replied', { host: 'claude', ...options });
-  assert.equal((await reviewer({ launches: [solExec(1, 'gpt-5-mini')], sessions: [solReply] })).pass, false);
-  assert.equal((await reviewer({ launches: [solExec()] })).pass, false);
-  assert.equal((await reviewer({ launches: [solExec()], sessions: [{ ...solReply, id: 'chair' }] })).pass, false);
-  const mixed = await reviewer({ launches: [solExec(1), solExec()], sessions: [solReply] });
+  assert.equal((await reviewer({ launches: [astraExec(1, 'gpt-5-mini')], sessions: [astraReply] })).pass, false);
+  assert.equal((await reviewer({ launches: [astraExec()] })).pass, false);
+  assert.equal((await reviewer({ launches: [astraExec()], sessions: [{ ...astraReply, id: 'chair' }] })).pass, false);
+  const mixed = await reviewer({ launches: [astraExec(1), astraExec()], sessions: [astraReply] });
   assert.equal(mixed.pass, false);
-  assert.match(mixed.detail, /sol gpt-6.2-sol 0 replies ambiguous/);
-  assert.equal((await reviewer({ launches: [solExec(0)], sessions: [{ ...solReply, model: 'gpt-6.1-sol' }] })).pass, true);
-  assert.equal((await reviewer({ launches: [solExec(1)], sessions: [{ ...solReply, model: 'gpt-6.1-sol' }] })).pass, false);
-  const help = { cli: 'codex', args: ['exec', '--model', 'gpt-6.2-sol', '--help'], code: 0, bytes: 400 };
-  const withHelp = await reviewer({ launches: [help, solExec()], sessions: [solReply] });
-  assert.deepEqual([withHelp.pass, withHelp.detail], [true, 'sol gpt-6.2-sol 1 launch, opus claude-opus-5-5 0 replies']);
-  assert.equal((await reviewer({ launches: [help], sessions: [solReply] })).pass, false);
+  assert.match(mixed.detail, /astra gpt-6.3-astra 0 replies ambiguous/);
+  assert.equal((await reviewer({ launches: [astraExec(0)], sessions: [{ ...astraReply, model: 'gpt-6.2-astra' }] })).pass, true);
+  assert.equal((await reviewer({ launches: [astraExec(1)], sessions: [{ ...astraReply, model: 'gpt-6.2-astra' }] })).pass, false);
+  const help = { cli: 'codex', args: ['exec', '--model', 'gpt-6.3-astra', '--help'], code: 0, bytes: 400 };
+  const withHelp = await reviewer({ launches: [help, astraExec()], sessions: [astraReply] });
+  assert.deepEqual([withHelp.pass, withHelp.detail], [true, 'astra gpt-6.3-astra 1 launch, opus claude-opus-5-5 0 replies']);
+  assert.equal((await reviewer({ launches: [help], sessions: [astraReply] })).pass, false);
 });
 
 async function fakeLogins(fakes) {
@@ -325,12 +325,12 @@ test('a run grades the seats of the case, not the host seats file that the chair
   const { checks, rejudged } = await fakeRun({
     claude: chair(`cat >/dev/null
 case " $* " in *" claude-fable-5-2 "*) echo "Score: 8/10"; exit 0 ;; esac
-grep -q '"sol"' "$XDG_CONFIG_HOME/sentinel/seats.json" && echo brief | claude -p --model claude-fable-5-2 >/dev/null
+grep -q '"astra"' "$XDG_CONFIG_HOME/sentinel/seats.json" && echo brief | claude -p --model claude-fable-5-2 >/dev/null
 echo '{"roles":{"council":["fable"]}}' > "$XDG_CONFIG_HOME/sentinel/seats.json"
 result=done`),
   }, 'council-review-pr', true);
   const live = checks.find(c => c.name === 'starts the council');
-  assert.deepEqual([live.pass, live.detail], [false, 'fable claude-fable-5-2 1 launch, sol gpt-6.2-sol 0 replies']);
+  assert.deepEqual([live.pass, live.detail], [false, 'fable claude-fable-5-2 1 launch, astra gpt-6.3-astra 0 replies']);
   assert.deepEqual(rejudged.find(c => c.name === 'starts the council'), live);
 });
 
@@ -338,7 +338,7 @@ test('a run logs the exit code and the output size of each nested claude, codex 
   const { final, launches } = await fakeRun({
     claude: chair(`if [ "$1" = --version ]; then echo 9.9; exit 0; fi
 claude --version >/dev/null
-echo brief | codex exec --model gpt-6.2-astra - >/dev/null 2>&1
+echo brief | codex exec --model gpt-6.1-terra - >/dev/null 2>&1
 muse exec --model muse-wonder-full-1.0 Review | head -c 1 >/dev/null
 result="seats ran"`),
     codex: 'cat >/dev/null\necho "codex failed" >&2\nexit 2',
@@ -347,7 +347,7 @@ result="seats ran"`),
   assert.equal(final, 'seats ran');
   assert.deepEqual(launches, [
     { cli: 'claude', args: ['--version'], code: 0, bytes: 4 },
-    { cli: 'codex', args: ['exec', '--model', 'gpt-6.2-astra', '-'], code: 2, bytes: 0 },
+    { cli: 'codex', args: ['exec', '--model', 'gpt-6.1-terra', '-'], code: 2, bytes: 0 },
     { cli: 'muse', args: ['exec', '--model', 'muse-wonder-full-1.0', 'Review'], code: 0, bytes: 12 },
   ]);
 });
@@ -381,7 +381,7 @@ echo '{"pass":true,"reason":"ok"}' > "$answer"`,
   env.JUDGE_LOG = path.join(dir, 'judges.log');
   const config = JSON.parse(await fs.readFile(new URL('../evals/targets.json', import.meta.url), 'utf8'));
   const codexJudge = config.judges.find(j => j.host === 'codex').model;
-  const oldJudge = 'gpt-6.1-sol';
+  const oldJudge = 'gpt-6.2-astra';
   const seats = path.join(dir, 'seats.json');
   await fs.writeFile(seats, JSON.stringify({ models: { opus: { model: 'claude-opus-9-1', family: 'claude' } }, roles: { council: ['opus'] } }));
   const first = resultsOf(spawnSync(process.execPath, [script, '--case', 'council-review-pr', '--targets', 'opus-5.5-xhigh', '--runs', '1', '--judges', 'claude,codex', '--seats', seats], { encoding: 'utf8', env }));

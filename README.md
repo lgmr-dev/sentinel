@@ -177,16 +177,16 @@ node council/scripts/seat.mjs resolve council
 
 The report of each skill gives the ID that the run used, and its `source`.
 
-Pin `sol` to GPT-6.1 Sol:
+Pin `astra` to GPT-6.2 Astra:
 
 ```json
-{ "models": { "sol": { "model": "gpt-6.1-sol", "family": "gpt" } } }
+{ "models": { "astra": { "model": "gpt-6.2-astra", "family": "gpt" } } }
 ```
 
 Remove Muse from the council:
 
 ```json
-{ "roles": { "council": ["fable", "sol"] } }
+{ "roles": { "council": ["fable", "astra"] } }
 ```
 
 Use only Claude models:
