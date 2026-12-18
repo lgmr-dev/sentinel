@@ -56,7 +56,7 @@ the `reviewer` role.
   seat name of the seats file, take the other fields from that entry.
 - If the user gives only a seat name of the seats file, run
   `seat.mjs resolve reviewer --names <name>`.
-- If the user names only an Astra version, such as "Astra 6.2", run
+- If the user names only an Astra version, such as "Astra 6.3", run
   `seat.mjs resolve reviewer --names astra`. Put the version in place of `*` in
   its `track`, and start only that ID. For another one-run change, name the
   reviewer by provider, model, and effort.

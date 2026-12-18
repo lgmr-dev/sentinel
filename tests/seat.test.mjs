@@ -95,7 +95,7 @@ test('--available gives a member with a track the newest listed ID of its provid
 
 test('the examples of the seat guide resolve', async () => {
   assert.deepEqual((await seat(['reviewer', '--author-family', 'claude', '--available', 'codex=gpt-6.4-astra'], pin)).seats[0],
-    { name: 'astra', provider: 'codex', model: 'gpt-6.2-astra', effort: 'high', source: 'model', family: 'gpt' });
+    { name: 'astra', provider: 'codex', model: 'gpt-6.3-astra', effort: 'high', source: 'model', family: 'gpt' });
   assert.deepEqual((await seat(['council'], effort)).seats, [{ ...fable, effort: 'medium' }, astra, muse]);
   const opus = { ...fable, name: 'opus', model: 'claude-opus-5-5', track: 'claude-opus-*' };
   assert.deepEqual((await seat(['reviewer', '--author-family', 'claude'], oneFamily)).seats, [fable, opus]);

@@ -161,8 +161,10 @@ roles that you change. The other entries and roles come from the defaults.
   lists its models. The T3 Code list can leave out the newest model. Then the
   seat takes the newest listed model.
 - An entry with a `model` and no `track` is a pin.
-- The GPT seat `sol` is now `astra`. If your file or the `council.seats` of a
-  Patrol config names `sol`, change it to `astra` in each place.
+- The GPT seat `sol` is now `astra`, with the model `gpt-6.3-astra` and the
+  track `gpt-*-astra`. If your file, or the `lead` or `council.seats` of a
+  Patrol config, names `sol`, change it to `astra`. Also change the `model`
+  and `track` that your entry sets.
 - When you change a `model` or a `provider`, also write a `family`. When the
   new model has another family, also write its `provider`.
 - The Claude CLI and Muse list no models, so these seats use the `model` of
@@ -179,10 +181,10 @@ node council/scripts/seat.mjs resolve council
 
 The report of each skill gives the ID that the run used, and its `source`.
 
-Pin `astra` to GPT-6.2 Astra:
+Pin `astra` to GPT-6.3 Astra:
 
 ```json
-{ "models": { "astra": { "model": "gpt-6.2-astra", "family": "gpt" } } }
+{ "models": { "astra": { "model": "gpt-6.3-astra", "family": "gpt" } } }
 ```
 
 Remove Muse from the council:
