@@ -84,8 +84,8 @@ reproduction, a screenshot. Use the most direct proof the change allows:
 
 When you cannot find a way to prove a change, you do not have full confidence.
 Ask the council for another test and run it yourself. A vote cannot replace
-proof. If proof remains impossible, the task stays blocked. Ask only
-when the user alone can supply what you need.
+proof. If proof remains impossible, the task stays blocked. Follow
+"Asking the user" only if a person can supply what you need.
 
 ## Feedback
 
@@ -158,10 +158,12 @@ or the question tool your harness has. Put all the context in the question:
 the PR link if available, what blocks you, what you tried and the minimum
 action you need. Give your recommendation first if there is a choice.
 
-Finish all independent work first. Ask only when the user alone can act
-or make a critical decision.
+Finish all independent work first. Wait for pending checks and requested
+reviews. Stop watching and ask only when progress needs a human action
+or a critical decision that you cannot make.
 
-- Only the user can supply missing proof, credentials or access.
+- You cannot get the necessary proof, credentials or access yourself.
+  Ask for the minimum action even if several administrators can help.
   Use secure input for secrets.
 - The goal is unclear and the choice affects scope, cost or a result
   you cannot reverse.

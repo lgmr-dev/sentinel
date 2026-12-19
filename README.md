@@ -142,8 +142,8 @@ starts a new review. You can set another grade or limit.
 Say "regardless of iteration count" to remove the limit.
 
 The agent takes technical disputes to the council and records the decision
-and its evidence. It asks only when you must make a critical decision or
-act, for example to grant access.
+and its evidence. It asks only when a person must act or make a critical
+decision, for example to grant access.
 
 `full-send` merges without asking you. Only the words "full send" start it.
 It merges only when the branch protection allows it, and never uses `--admin`
