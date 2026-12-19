@@ -47,7 +47,8 @@ one appears.
    smallest change that works. Fix the case that happened, not every case
    that could. If you are on the default branch, create a branch first.
 2. **Prove it.** Get proof for every change you made. See "Proof".
-3. **Get feedback.** Use the `review-loop` skill to verify changes.
+3. **Get feedback.** Run `review-loop` with one reviewer, then run `council`
+   on the corrected diff. Follow "Feedback" below.
 4. **File the PR** with the `file-pr` skill. Rebase onto the latest default
    branch first. Include a brief Verification note showing how you proved the
    change (`Tests kept: none` is fine when no permanent test cleared the bar).
@@ -81,14 +82,43 @@ reproduction, a screenshot. Use the most direct proof the change allows:
   tests do not prove that the user experience works. Attach screenshots to the
   PR when they help and you have a way to upload them.
 
-When you cannot find a way to prove a change, you do not have full confidence.
-Ask the user.
+If you cannot prove a change, ask the council for another way to test it.
+Run the test yourself. A vote cannot replace proof.
+
+## Feedback
+
+Use the seats of each skill unless the user names others. Use the same
+council for reviews and decisions. In Patrol, the review rule in the playbook
+replaces step 3. Use the limits and owner gates in the playbook.
+
+Each council seat must give the same diff at least **9.0/10** in one
+round. Never average scores. Exclude seats at a usage limit as `council`
+directs. Block approval if no seats remain or any remaining score is missing.
+
+Fix real findings and prove the fixes. If a score falls short, ask the seat
+which defect justifies it. Send fixes or new evidence for another review.
+Do not expand the task to raise a score.
+
+Allow **10 council review rounds** by default. Use the user's grade and
+round limit when given. "Regardless of iteration count" removes the limit.
+Count rounds across fixes until the review passes. A patch change after
+approval starts a new count. A decision about a blocker does not count as
+a review.
+
+If you cannot supply a fix or new evidence, consult the council under
+"Decisions". If that gives no way forward, stop even without a round limit.
+Do not repeat a review just to get a different score.
+
+If you stop or reach the limit without a pass, report the scores and open
+issues. The task stays blocked. Do not ask the user for more rounds.
 
 ## Merge gate
 
 Full confidence means all of these are true on the latest commit:
 
 - Your proof covers every change in the diff.
+- Step 3 passed on the final diff. In both `full-send` and `full-stop`,
+  repeat step 3 after any patch change, including CI fixes and conflict resolutions.
 - Required checks are green.
 - Review bots have finished, and each finding is fixed or dismissed with a
   written reason.
@@ -102,27 +132,31 @@ the PR as merged. Merge through branch protection as configured. Never use `--ad
 or other bypasses. You can ignore automated reviews that request "needs human
 review" if you have high confidence in your changes.
 
+## Decisions
+
+Make routine decisions yourself. Check the request, the repository and the
+evidence. Try the available fixes. If you are still stuck, consult the
+council, even if it already reviewed the change. This rule replaces requests
+in the other skills for the user to settle technical choices or review disputes.
+
+Give the council the options, evidence and what you tried. Follow its decision
+within the task. If the seats disagree, test the disputed point and give them
+the result. If they still disagree, choose the smallest reversible option that
+the evidence supports. Record the decision, reasons and proof in the PR or
+final report. Resume the work and complete each review in step 3.
+
 ## Asking the user
 
-A question in a normal message goes unseen, and the thread looks done. To ask
-the user something, use the harness's question tool so the thread shows that
-it is waiting: `AskUserQuestion` in Claude Code, `request_user_input` in Codex,
-or the question tool your harness has. Put all the context in the question:
-the PR link, what blocks you, and the options with your recommendation first.
+Finish all independent work first. Ask only when the user alone can act or
+make a critical decision. The user may need to supply a credential or grant
+access. Use a secure input for secrets. Get permission before a change of
+scope, a new cost or an irreversible action outside the grant.
 
-Ask only when you cannot continue alone:
+The council cannot grant permission or waive a check. Without permission,
+do not delete data, change production, act outside the repo, close a PR or
+force-push another branch.
 
-- You cannot prove the change.
-- The merge gate cannot pass, and you cannot fix that yourself.
-- The next step is outside the grant above: deleting data, touching production,
-  changing things outside the repo, closing a PR, or force-pushing any other
-  branch.
-- The goal is ambiguous in a way that changes the result.
-- Another PR makes this one obsolete.
-
-Decide everything else yourself with sensible defaults, and list those decisions
-in the report.
-
-If no question tool is available, or the tool returns no answer, take the safe
-path: leave the PR open and unmerged, and start your final message with the
-question.
+Use the harness's question tool. Give the PR link if available, the blocker,
+what you tried and the minimum action you need. Give your recommendation
+first if there is a choice. If you cannot ask or get no answer, start the
+final report with the question. Leave any blocked PR open and unmerged.

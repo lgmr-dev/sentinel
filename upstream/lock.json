@@ -43,7 +43,7 @@
       "source": "tstack",
       "path": "skills/full-send/SKILL.md",
       "sha256": "837647684178173719326816a99084b2484546df8e75107118efbc4d0b42ce80",
-      "local": "826392a433f2dea9f6e1836894288a3ff766009ae65d23b7436a0931ba8d3c39",
+      "local": "c19b69c72c2bc1cd26ae1496c6b11a908401b8fc3cb988624b23f0da5be02485",
       "executable": false
     },
     "skills/full-send/agents/openai.yaml": {
@@ -56,7 +56,7 @@
       "source": "tstack",
       "path": "skills/full-stop/SKILL.md",
       "sha256": "091dcabfcba73e009ddb8e32c498a993a6bb60f8c223d3e21e917f4e52ab9939",
-      "local": "019972d21f8e5ae8e5ffe98afc4e4f6c9fdf90373d2a63ecd3f4aa9cbd597c60",
+      "local": "f808888efe45e671fc9628d05cf5f75b04b5cb3a601b2a1730865b94eb807607",
       "executable": false
     },
     "skills/full-stop/agents/openai.yaml": {
@@ -102,7 +102,7 @@
       "source": "tstack",
       "path": "skills/full-send/SKILL.md",
       "sha256": "837647684178173719326816a99084b2484546df8e75107118efbc4d0b42ce80",
-      "local": "826392a433f2dea9f6e1836894288a3ff766009ae65d23b7436a0931ba8d3c39",
+      "local": "c19b69c72c2bc1cd26ae1496c6b11a908401b8fc3cb988624b23f0da5be02485",
       "executable": false
     },
     "skills/babysit-pr/LICENSE": {
