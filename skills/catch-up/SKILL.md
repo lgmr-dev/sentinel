@@ -1,70 +1,73 @@
 ---
 name: catch-up
-description: Trigger this if the user says 'catch up' or 'catch me up'.
+description: "Use when the user says 'catch up' or 'catch me up' about a thread, branch, issue or PR. Check whether the work still matters and recommend DROP or CONTINUE. A request for a recap alone permits no action on the work."
 ---
 
-# Catch Up
+# Catch up
 
-Get the user back into flow on an old thread with minimal cognitive load, or
-clear it out if the work is no longer needed.
+Help the user decide whether to resume the work. For a recap alone,
+inspect the work, fetch remote refs and give the summary. Do not edit,
+rebase, push, close, comment, clean up or settle the thread.
 
-A "catch up" request authorizes closing this thread's own PRs/issues, posting
-the teammate handoff comment, rebasing with `--force-with-lease`, cleaning up
-task-started resources, and settling on Drop. Never merge or close a teammate's
-PR. Use `leaving-pr-comments` for every GitHub comment.
+## Check what changed
 
-## 1. Check if the work is still needed
+Read the thread for the goal, the decisions and the work that remains.
+Check the current branch, local commits and edits. Identify any PR and
+issue from the thread, even if another branch is active.
 
-Fetch latest `origin` and verify against live GitHub and the current default
-branch:
+Fetch the current default branch. For a PR, also fetch its actual base
+and head. Check the live PR, CI, reviews and issue. Look for an equivalent
+fix in other open and merged PRs. Check whether the problem still exists
+on the target branch. Include callers that changed since the branch diverged.
 
-- Was our PR already merged or closed?
-- Does the problem still exist on the default branch (not fixed, removed, or
-  obsoleted by newer architecture)?
-- Is a core teammate already further along (merged fix or further-along open
-  PR)?
-- Is it still significant enough to deserve the user's attention?
+## Choose a recommendation
 
-Choose **DROP** only when the evidence is clear. Choose **CONTINUE** when the
-work is still needed or when dropping is a borderline call.
+- **DROP** when the goal is complete, the problem no longer exists or
+  another PR clearly covers the work. Cite the evidence. Distinguish an
+  open replacement from a fix on the base. A closed PR alone proves
+  nothing about the problem.
+- **CONTINUE** when the work still matters or the evidence is incomplete.
+  Say what you could not check. If an API, a caller or a requirement
+  changed, explain the smallest change that still meets the goal. A clean
+  rebase alone cannot prove that the code still fits.
 
-## 2A. DROP — close, notify, clean up, settle
+## Act only on an explicit request
 
-1. **Close:** Close this thread's open PR(s) and obsolete issues we opened,
-   with a one-line reason. If closing in favor of a teammate's *open* PR, leave
-   the shared bug/feature issue open for their PR to close.
-2. **Notify:** If closed in favor of a teammate's open PR, comment on their PR
-   saying ours (link it) was closed in favor of theirs and asking them to let
-   the user know directly if theirs won't merge.
-3. **Clean up:** Stop task-started processes and resources (dev servers,
-   watchers, tunnels, preview processes, temp databases/branches) strictly by
-   recorded handle (task ID, PID after checking its command line, DB/branch
-   name) — never by port, process name, or pattern. Leave shared data,
-   unhandled items, and user-owned dirty worktree files untouched and note
-   them. In T3 Code, call `unwatch_pull_request` if watching.
-4. **Settle:** If every close and comment succeeded, call `t3_thread_organize`
-   with `settle` as your last tool call when in T3 Code, then post a brief
-   receipt. On any failure, report the blocker and leave the thread unsettled.
+Do only the actions the user names. Neither verdict grants permission.
+Never merge or close another person's PR. Never merge this thread's PR.
+If you cannot verify the target or the reason to act, stop and say why.
 
-## 2B. CONTINUE — modernize and ELI5
+### DROP
 
-1. **Modernize:**
-   - Check base-branch changes since divergence for conceptual conflicts
-     (changed APIs, invariants, or deleted/moved paths) — a clean rebase does
-     not prove the implementation still fits.
-   - If the goal still holds but the implementation no longer fits, stop before
-     pushing and note the smallest credible rewrite in the ELI5.
-   - Otherwise rebase onto the freshly fetched base (use a disposable worktree
-     if the active one has uncommitted user edits), verify intent with
-     `git range-diff`, run focused checks for the touched area, and push with
-     `--force-with-lease` against the pre-rebase head SHA.
-   - With no PR yet, rebase a clean local branch onto latest base and leave
-     dirty edits untouched.
-2. **ELI5:** Leave the thread unsettled and summarize in plain English so the
-   user can scan it in 15 seconds (no commit logs or diff play-by-play):
-   - **What this is:** one sentence on the problem and why it still matters.
-   - **Where it's at:** PR/issue link, what's built, rebase/rework status, and
-     live CI/review state.
-   - **What's left:** 1–3 bullets on actual blockers or remaining work.
-   - **Next step:** one concrete action or single decision, recommendation
-     first.
+1. For closure, limit the change to this thread's PRs and obsolete issues
+   that this thread opened. Give the reason. Keep a shared issue open for
+   an open replacement.
+2. If the user requests a handoff, link the closed PR on the replacement
+   PR. Ask the author to notify the user if the replacement does not merge.
+   Use `leaving-pr-comments` for each GitHub comment.
+3. For cleanup, identify each resource by its recorded task ID, branch or
+   process ID. Verify the command before you stop a process. Keep shared
+   resources, local edits and unpushed work. In T3 Code, stop this thread's
+   PR watch with `unwatch_pull_request`.
+4. If any step fails, report what remains and leave the thread open.
+   In T3 Code, settle only on request. Load the skills for the summary
+   before you call `t3_thread_organize` with `settle` as the last tool call.
+
+### CONTINUE
+
+If the user requests a rebase or says "modernize", use `modernize` for the PR.
+Stop before a push if the implementation needs a rewrite. Without a PR,
+rebase only on request and only on a clean branch with a known base. Leave the thread open.
+
+## Give the summary
+
+Load `tldr` and `technical-writing`. Use `tldr` to shorten the thread and
+your findings. Apply `technical-writing` to the result. Keep the evidence,
+uncertainty and limits that affect the decision.
+
+Start with `DROP` or `CONTINUE` and the main reason. Give the goal, any PR
+or issue link, the current CI and review status and any blocker. Distinguish
+actions you took from actions you recommend. Name local work that the user
+must keep.
+If work remains, end with one next step or decision and who owns it.
+Omit the commit log.

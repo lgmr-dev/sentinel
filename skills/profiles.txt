@@ -1,6 +1,7 @@
 # Skill profiles. Each line is: <profile> <skill>.
 # tools/install --skills core,ui installs the skills of both profiles.
 core babysit-pr
+core catch-up
 core cleanup
 core council
 core file-pr
