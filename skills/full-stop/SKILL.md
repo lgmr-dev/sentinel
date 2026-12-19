@@ -29,12 +29,19 @@ cannot prevent automatic merging, report the blocker before proceeding.
 ## Stop at the gate
 
 Use full-send's merge gate as the readiness check. Replace its merge and
-final report steps with a handoff. Proof and review must cover the final diff;
-recheck behavior changes and meaningful conflict fixes before handoff.
+final report steps with a handoff. Proof and review must cover the final diff.
 
 When the `verify-pr` skill is installed, run it on the final head before the
-handoff, with a tester from another model family. Fix each regression that it
-reports, then run it again.
+handoff, with a tester from another model family. Read the complete report,
+including the verdict and every finding. For disputes, follow "Decisions"
+in `full-send`. Give the council evidence from the comparison with the base.
+Record the verdict and each decision with its evidence.
+
+Dismiss a finding only if all active seats reject it on the evidence.
+Do not ask the user to confirm it. Fix each remaining regression and
+run the tester again after fixes.
+Incomplete verification or an open regression on the final head blocks
+readiness.
 
 Fetch the target branch and check the live PR's head, base, checks, reviews,
 and mergeability. Confirm it is open, not a draft, and not set to merge

@@ -131,6 +131,20 @@ skill when you say its words or when its description fits the task.
 | ops | `patrol` | "scheduled agents" | A scheduled agent files issues for defects, also in demo mode. In `full-stop` or `full-send` mode, it turns issues into PRs. |
 | ops | `featuremap` | "feature map" | A feature graph of a monorepo and a CI check of its boundaries. |
 
+`full-send` and `full-stop` run `review-loop` and then `council`. By default,
+each active council member must give at least 9.0/10 in the same round.
+Members at a usage limit leave the review. Approval needs at least one
+member and a score from each remaining member.
+If you cannot access a model, select other members as [Seats](#seats) shows.
+
+The council has up to 10 rounds per review. A patch change after approval
+starts a new review. You can set another grade or limit.
+Say "regardless of iteration count" to remove the limit.
+
+The agent takes technical disputes to the council and records the decision
+and its evidence. It asks only when a person must act or make a critical
+decision, for example to grant access.
+
 `full-send` merges without asking you. Only the words "full send" start it.
 It merges only when the branch protection allows it, and never uses `--admin`
 or another bypass.
