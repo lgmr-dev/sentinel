@@ -6,7 +6,7 @@ exception, because their source has no license file.
 
 | Skills | Source | License |
 |---|---|---|
-| babysit-pr, council, file-pr, full-send, full-stop, leaving-pr-comments, modernize, review-loop (from `sol-loop`) | [t3dotgg/tstack](https://github.com/t3dotgg/tstack) | MIT |
+| babysit-pr, catch-up, council, file-pr, full-send, full-stop, leaving-pr-comments, modernize, review-loop (from `sol-loop`) | [t3dotgg/tstack](https://github.com/t3dotgg/tstack) | MIT |
 | technical-writing, statechart | [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack) (pstack) | MIT |
 | impeccable | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | Apache 2.0, with `NOTICE.md` |
 | frontend-design | [anthropics/skills](https://github.com/anthropics/skills/tree/main/skills/frontend-design) | Apache 2.0 |
