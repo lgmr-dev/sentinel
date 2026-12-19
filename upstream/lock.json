@@ -1,7 +1,7 @@
 {
   "version": 1,
   "inputs": {
-    "upstream/imports.json": "9325c377c9d20235a669e6c75369f3d81d6fb8cbc36568db4539453402c27a88"
+    "upstream/imports.json": "818ab266bb487ef42e3e46d5221eb7870d786c0b7eb107d0d405b4f891f91c83"
   },
   "sources": {
     "tstack": "1a1d7b076a633d31a33b2f3b984b7f9a9351246d",
@@ -24,6 +24,12 @@
       "sha256": "90393f85b95b78bff1b039744bdfb09dc88ff2b430e1c3df687ee6f449c97214",
       "local": "45513b8026750f404c018c948a7cc337ef1271529c25e369c93fc841fc4a9491",
       "executable": true
+    },
+    "skills/catch-up/SKILL.md": {
+      "source": "tstack",
+      "path": "skills/catch-up/SKILL.md",
+      "sha256": "da480666b63dcb371ba14f9d0c170797e842f0d40488ea2aebaf54cf742be4c7",
+      "executable": false
     },
     "skills/council/SKILL.md": {
       "source": "tstack",
@@ -106,6 +112,12 @@
       "executable": false
     },
     "skills/babysit-pr/LICENSE": {
+      "source": "tstack",
+      "path": "LICENSE",
+      "sha256": "8095f9a9f97d074131f6a2ce09b952d12c18b36f09f4e5df0517c4e64e82c851",
+      "executable": false
+    },
+    "skills/catch-up/LICENSE": {
       "source": "tstack",
       "path": "LICENSE",
       "sha256": "8095f9a9f97d074131f6a2ce09b952d12c18b36f09f4e5df0517c4e64e82c851",
