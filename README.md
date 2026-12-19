@@ -118,6 +118,7 @@ skill when you say its words or when its description fits the task.
 | core | `cleanup` | "clean up the branches" | The agent removes the safe worktrees and branches of merged or closed PRs, and reports the others. |
 | core | `verify-pr` | "verify this PR" | An independent tester runs the app and reports each regression. |
 | core | `no-comments` | "remove the comments" | The agent removes the comments that code can replace. |
+| core | `catch-up` | "catch up" or "catch me up" | The agent checks what changed and recommends `DROP` or `CONTINUE`. It acts only on request. |
 | core | `last-call` | "last call" | The agent checks the work of the thread and tells you if you can settle it, or what is left. |
 | core | `tldr` | "tldr" | A short version that keeps each fact that you need. |
 | core | `technical-writing` | "simplify this", "STE" | Docs and rewrites in simple technical English. |
