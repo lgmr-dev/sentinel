@@ -55,19 +55,26 @@ If you cannot verify the target or the reason to act, stop and say why.
 
 ### CONTINUE
 
-If the user requests a rebase or says "modernize", use `modernize` for the PR.
-Stop before a push if the implementation needs a rewrite. Without a PR,
-rebase only on request and only on a clean branch with a known base. Leave the thread open.
+For a PR, use `modernize` only when the user requests a rebase or
+modernization. A rebase alone stays local. Skip the push unless the user
+asks to push or to modernize the PR. Stop before a push if the code needs
+a rewrite. Without a PR, rebase only on request, on a clean branch with a
+known base. Leave the thread open.
 
 ## Give the summary
 
 Load `tldr` and `technical-writing`. Use `tldr` to shorten the thread and
-your findings. Apply `technical-writing` to the result. Keep the evidence,
-uncertainty and limits that affect the decision.
+your findings. Apply `technical-writing` to the result. Use this reply
+format even after `modernize`. Map `CLOSE` to `DROP`, and `REWORK` or
+`MODERNIZE` to `CONTINUE`.
 
-Start with `DROP` or `CONTINUE` and the main reason. Give the goal, any PR
-or issue link, the current CI and review status and any blocker. Distinguish
-actions you took from actions you recommend. Name local work that the user
-must keep.
-If work remains, end with one next step or decision and who owns it.
-Omit the commit log.
+Aim for a summary the user can read in 15 seconds. Give one short line
+per item. Keep only facts that change the decision.
+
+- Start with `DROP` or `CONTINUE`, the goal and the decisive evidence.
+- Link the PR or issue. Give the current state of CI and reviews.
+- Name any blocker, uncertainty or local work the user must keep.
+- Say what changed if you acted. If work remains, end with one next
+  step and its owner.
+
+Omit the command history, code samples and test details.
