@@ -47,15 +47,15 @@ test('a Patrol seats file with no roles gets the default roles and the default e
 
 test('a user entry takes the missing provider and effort from the default entry of the same name', async () => {
   const opus = async entry => (await seat(['reviewer', '--names', 'opus'], { models: { opus: entry } })).seats[0];
-  assert.deepEqual(await opus({ model: 'claude-opus-5-6', family: 'claude' }),
-    { name: 'opus', provider: 'claude', model: 'claude-opus-5-6', effort: 'high', source: 'model', family: 'claude' });
-  assert.deepEqual(await opus({ model: 'claude-opus-5-6' }), { name: 'opus', provider: 'claude', model: 'claude-opus-5-6', effort: 'high', source: 'model' });
-  assert.deepEqual(await opus({ model: 'claude-opus-5-6', track: 'claude-opus-*' }),
-    { name: 'opus', provider: 'claude', model: 'claude-opus-5-6', effort: 'high', source: 'model', track: 'claude-opus-*' });
+  assert.deepEqual(await opus({ model: 'claude-opus-5-7', family: 'claude' }),
+    { name: 'opus', provider: 'claude', model: 'claude-opus-5-7', effort: 'high', source: 'model', family: 'claude' });
+  assert.deepEqual(await opus({ model: 'claude-opus-5-7' }), { name: 'opus', provider: 'claude', model: 'claude-opus-5-7', effort: 'high', source: 'model' });
+  assert.deepEqual(await opus({ model: 'claude-opus-5-7', track: 'claude-opus-*' }),
+    { name: 'opus', provider: 'claude', model: 'claude-opus-5-7', effort: 'high', source: 'model', track: 'claude-opus-*' });
   const gpt = { models: { opus: { model: 'gpt-6.1-astra', family: 'gpt' } } };
   assert.match((await seat(['reviewer'], gpt)).error, /the seat opus has no provider/);
   assert.deepEqual(names(await seat(['council'], gpt)), ['fable', 'astra', 'muse']);
-  assert.deepEqual(await opus({ model: 'claude-opus-5-6', family: '' }), { name: 'opus', provider: 'claude', model: 'claude-opus-5-6', effort: 'high', source: 'model' });
+  assert.deepEqual(await opus({ model: 'claude-opus-5-7', family: '' }), { name: 'opus', provider: 'claude', model: 'claude-opus-5-7', effort: 'high', source: 'model' });
   assert.deepEqual((await seat(['reviewer', '--names', 'astra'], { models: { astra: { family: '' } } })).seats, [{ name: 'astra', provider: 'codex', model: 'gpt-6.3-astra', effort: 'high', source: 'model', track: 'gpt-*-astra' }]);
   assert.deepEqual((await seat(['reviewer', '--names', 'astra'], { models: { astra: { provider: 'copilot' } } })).seats,
     [{ name: 'astra', provider: 'copilot', model: 'gpt-6.3-astra', effort: 'high', source: 'model', track: 'gpt-*-astra' }]);
@@ -97,7 +97,7 @@ test('the examples of the seat guide resolve', async () => {
   assert.deepEqual((await seat(['reviewer', '--author-family', 'claude', '--available', 'codex=gpt-6.4-astra'], pin)).seats[0],
     { name: 'astra', provider: 'codex', model: 'gpt-6.3-astra', effort: 'high', source: 'model', family: 'gpt' });
   assert.deepEqual((await seat(['council'], effort)).seats, [{ ...fable, effort: 'medium' }, astra, muse]);
-  const opus = { ...fable, name: 'opus', model: 'claude-opus-5-5', track: 'claude-opus-*' };
+  const opus = { ...fable, name: 'opus', model: 'claude-opus-5-6', track: 'claude-opus-*' };
   assert.deepEqual((await seat(['reviewer', '--author-family', 'claude'], oneFamily)).seats, [fable, opus]);
   assert.deepEqual((await seat(['council', '--available', 'claude=claude-fable-5-3'], oneFamily)).seats,
     [{ ...fable, model: 'claude-fable-5-3', source: 'track' }, opus]);

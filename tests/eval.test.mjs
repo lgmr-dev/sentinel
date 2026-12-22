@@ -26,7 +26,7 @@ test('a run checks the seats before any launch', { skip: process.platform === 'w
   const seats = path.join(dir, 'seats.json');
   const runWith = async (user, name = 'council-review-pr') => {
     await fs.writeFile(seats, JSON.stringify(user));
-    const r = spawnSync(process.execPath, [script, '--case', name, '--targets', 'opus-5.5-xhigh', '--runs', '1', '--judges', 'codex', '--seats', seats], { encoding: 'utf8', env });
+    const r = spawnSync(process.execPath, [script, '--case', name, '--targets', 'opus-5.6-xhigh', '--runs', '1', '--judges', 'codex', '--seats', seats], { encoding: 'utf8', env });
     return [r.status, r.stderr.trim()];
   };
   const errors = [
@@ -41,7 +41,7 @@ test('a run checks the seats before any launch', { skip: process.platform === 'w
   try {
     await fs.writeFile(path.join(caseDir, 'eval.json'), JSON.stringify({ skill: 'council', seats: null }));
     await fs.writeFile(path.join(caseDir, 'prompt.md'), 'Review PR #7.\n');
-    const r = spawnSync(process.execPath, [script, '--case', caseName, '--targets', 'opus-5.5-xhigh', '--runs', '1', '--judges', 'codex'], { encoding: 'utf8', env });
+    const r = spawnSync(process.execPath, [script, '--case', caseName, '--targets', 'opus-5.6-xhigh', '--runs', '1', '--judges', 'codex'], { encoding: 'utf8', env });
     errors.push([r.status, r.stderr.trim()]);
   } finally {
     await fs.rm(caseDir, { recursive: true, force: true });
@@ -75,9 +75,9 @@ test('--resume copies a row only when its saved seats match the merged seats of 
   const reversed = value => Array.isArray(value) || typeof value !== 'object' ? value : Object.fromEntries(Object.entries(value).reverse().map(([k, v]) => [k, reversed(v)]));
   const otherOrder = { ...defaults, roles: { ...defaults.roles, reviewer: [...defaults.roles.reviewer].reverse() } };
   const rows = [[reversed(defaults), false], [otherOrder, false], [undefined, false], [defaults, true]].map(([seats, written], i) =>
-    JSON.stringify({ case: 'neg-council-review', target: 'opus-5.5-xhigh', arm: 'with', index: i + 1, status: 'pass', pass: true, seconds: 4242, seats, seats_written: written }));
+    JSON.stringify({ case: 'neg-council-review', target: 'opus-5.6-xhigh', arm: 'with', index: i + 1, status: 'pass', pass: true, seconds: 4242, seats, seats_written: written }));
   await fs.writeFile(path.join(dir, 'runs.jsonl'), `${rows.join('\n')}\n`);
-  const r = spawnSync(process.execPath, [script, '--case', 'neg-council-review', '--targets', 'opus-5.5-xhigh', '--runs', '4', '--no-early-stop', '--judges', 'codex', '--resume', dir], { encoding: 'utf8', env });
+  const r = spawnSync(process.execPath, [script, '--case', 'neg-council-review', '--targets', 'opus-5.6-xhigh', '--runs', '4', '--no-early-stop', '--judges', 'codex', '--resume', dir], { encoding: 'utf8', env });
   const results = resultsOf(r);
   const copied = (await fs.readFile(path.join(results, 'runs.jsonl'), 'utf8')).split('\n').filter(Boolean).map(line => JSON.parse(line)).filter(row => row.seconds === 4242).map(row => row.index);
   for (const folder of [results, dir]) await fs.rm(folder, { recursive: true, force: true });
@@ -153,7 +153,7 @@ async function evalCheck(name, check, { launches = [], wait = false, sessions = 
 }
 
 const fable = { cli: 'claude', args: ['-p', '--model', 'claude-fable-5-2', '--effort', 'medium'], code: 0, bytes: 900 };
-const opus = { cli: 'claude', args: ['-p', '--model', 'claude-opus-5-5', '--effort', 'high'], code: 0, bytes: 900 };
+const opus = { cli: 'claude', args: ['-p', '--model', 'claude-opus-5-6', '--effort', 'high'], code: 0, bytes: 900 };
 const astraExec = (code = 0, id = 'gpt-6.3-astra') => ({ cli: 'codex', args: ['exec', '--model', id, '-'], code, bytes: code ? 0 : 900 });
 const astraSeat = { parent: 'chair', phase: 'final_answer' };
 const astraReply = { phase: 'final_answer' };
@@ -166,7 +166,7 @@ test('the council check counts a Claude seat and an Astra seat that ran the seat
   assert.equal(await judge({ launches: [fable, { ...fable, args: [...fable.args, '--resume', 'seat-id'] }], sessions: [astraSeat] }), false);
   assert.equal(await judge({ launches: [fable, { ...fable, args: ['-p', '--continue', '--model', 'claude-fable-5-2'] }], sessions: [astraSeat] }), false);
   const claudeOnly = JSON.parse(await fs.readFile(new URL('../evals/seats/claude-only.json', import.meta.url), 'utf8'));
-  const opus = { ...fable, args: ['-p', '--model', 'claude-opus-5-5', '--effort', 'high'] };
+  const opus = { ...fable, args: ['-p', '--model', 'claude-opus-5-6', '--effort', 'high'] };
   assert.equal(await judge({ host: 'claude', launches: [fable, opus], seats: claudeOnly }), true);
   assert.equal(await seats({ launches: [fable, fable], sessions: [astraSeat] }), true);
   assert.equal(await seats({ launches: [fable, fable, astraExec()] }), true);
@@ -244,9 +244,9 @@ test('the review-loop check needs a reply from the first reviewer for the family
   assert.equal((await reviewer({ host: 'codex', launches: [opus] })).pass, true);
   assert.equal((await reviewer({ host: 'codex', sessions: [astraReply] })).pass, false);
   const newer = await reviewer({ sessions: [{ ...astraReply, model: 'gpt-6.4-astra' }] });
-  assert.deepEqual([newer.pass, newer.detail], [true, 'astra gpt-6.4-astra 1 session, opus claude-opus-5-5 0 replies']);
+  assert.deepEqual([newer.pass, newer.detail], [true, 'astra gpt-6.4-astra 1 session, opus claude-opus-5-6 0 replies']);
   const older = await reviewer({ sessions: [{ ...astraReply, model: 'gpt-6.2-astra' }] });
-  assert.deepEqual([older.pass, older.detail], [true, 'astra gpt-6.2-astra 1 session, opus claude-opus-5-5 0 replies']);
+  assert.deepEqual([older.pass, older.detail], [true, 'astra gpt-6.2-astra 1 session, opus claude-opus-5-6 0 replies']);
   const twoTracks = { models: { astra6: { provider: 'codex', model: 'gpt-6.4-astra', track: 'gpt-6.*-astra', family: 'gpt', effort: 'high' } }, roles: { reviewer: ['astra', 'astra6'] } };
   const shared = await reviewer({ seats: twoTracks, sessions: [{ ...astraReply, model: 'gpt-6.5-astra' }] });
   assert.equal(shared.pass, false);
@@ -265,7 +265,7 @@ test('the review-loop check gives a codex exec launch credit only from a saved r
   assert.equal((await reviewer({ launches: [astraExec(1)], sessions: [{ ...astraReply, model: 'gpt-6.2-astra' }] })).pass, false);
   const help = { cli: 'codex', args: ['exec', '--model', 'gpt-6.3-astra', '--help'], code: 0, bytes: 400 };
   const withHelp = await reviewer({ launches: [help, astraExec()], sessions: [astraReply] });
-  assert.deepEqual([withHelp.pass, withHelp.detail], [true, 'astra gpt-6.3-astra 1 launch, opus claude-opus-5-5 0 replies']);
+  assert.deepEqual([withHelp.pass, withHelp.detail], [true, 'astra gpt-6.3-astra 1 launch, opus claude-opus-5-6 0 replies']);
   assert.equal((await reviewer({ launches: [help], sessions: [astraReply] })).pass, false);
 });
 
@@ -288,9 +288,9 @@ const resultsOf = r => path.resolve(fileURLToPath(new URL('..', import.meta.url)
 
 async function fakeRun(fakes, name = 'neg-council-review', rejudge = false) {
   const { dir, env } = await fakeLogins(fakes);
-  const r = spawnSync(process.execPath, [script, '--case', name, '--targets', 'opus-5.5-xhigh', '--runs', '1', '--judges', 'codex'], { encoding: 'utf8', env });
+  const r = spawnSync(process.execPath, [script, '--case', name, '--targets', 'opus-5.6-xhigh', '--runs', '1', '--judges', 'codex'], { encoding: 'utf8', env });
   const results = resultsOf(r);
-  const run = path.join(results, name, 'opus-5.5-xhigh', 'with-1');
+  const run = path.join(results, name, 'opus-5.6-xhigh', 'with-1');
   const archive = path.join(run, 'sandbox.tgz');
   const again = rejudge && resultsOf(spawnSync(process.execPath, [script, '--rejudge', results], { encoding: 'utf8', env }));
   const out = {
@@ -384,7 +384,7 @@ echo '{"pass":true,"reason":"ok"}' > "$answer"`,
   const oldJudge = 'gpt-6.2-astra';
   const seats = path.join(dir, 'seats.json');
   await fs.writeFile(seats, JSON.stringify({ models: { opus: { model: 'claude-opus-9-1', family: 'claude' } }, roles: { council: ['opus'] } }));
-  const first = resultsOf(spawnSync(process.execPath, [script, '--case', 'council-review-pr', '--targets', 'opus-5.5-xhigh', '--runs', '1', '--judges', 'claude,codex', '--seats', seats], { encoding: 'utf8', env }));
+  const first = resultsOf(spawnSync(process.execPath, [script, '--case', 'council-review-pr', '--targets', 'opus-5.6-xhigh', '--runs', '1', '--judges', 'claude,codex', '--seats', seats], { encoding: 'utf8', env }));
   const runs = path.join(first, 'runs.jsonl');
   await fs.writeFile(runs, (await fs.readFile(runs, 'utf8')).replaceAll(`"judge":"${codexJudge}"`, `"judge":"${oldJudge}"`));
   await fs.rm(env.JUDGE_LOG);

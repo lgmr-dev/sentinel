@@ -81,7 +81,7 @@ PR with a Codex agent.
 ```json
 {
   "models": {
-    "opus": { "provider": "claude", "model": "claude-opus-5-5", "track": "claude-opus-*", "family": "claude", "effort": "high" },
+    "opus": { "provider": "claude", "model": "claude-opus-5-6", "track": "claude-opus-*", "family": "claude", "effort": "high" },
     "fable": { "provider": "claude", "model": "claude-fable-5-2", "track": "claude-fable-*", "family": "claude", "effort": "high" },
     "astra": { "provider": "codex", "model": "gpt-6.3-astra", "track": "gpt-*-astra", "family": "gpt", "effort": "high" },
     "muse": { "provider": "muse", "model": "muse-wonder-full-1.0", "track": "muse-wonder-full-*", "family": "muse", "effort": "high" }
