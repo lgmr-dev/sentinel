@@ -5,11 +5,10 @@ description: Trigger this if the user says 'council' or 'arena'.
 
 # Council
 
-Before an audit, address outstanding PR comments, fix known issues, and run
-relevant checks. Give council the updated implementation; do not defer known
-fixes until reviews return. If the user wants to discard the implementation
-and explore new ideas, skip fixes to code being replaced.
+Before auditing, address outstanding PR comments, fix known issues, and run
+checks (skip fixes to code being replaced).
 
+<<<<<<< local
 Bring in delegates to help with the user's request, usually for review or
 feedback. By default, take the members of the `council` role of the seats
 file, one seat each:
@@ -91,27 +90,36 @@ of that seat:
 Copilot CLI and OpenCode can run models from several model families. Before
 you decide that a family is out of reach, check which of these CLIs are on the
 `PATH`.
+=======
+Run three read-only delegates in parallel (one flagship model from each of
+three different providers at high reasoning effort, such as Claude Opus, GPT
+Sol, and Gemini Pro, or whichever models the user names).
 
-Give each delegate the request and relevant context. For review or feedback,
-keep their work read-only. Collect their responses and summarize the useful
-findings, disagreements, and recommended next steps.
+For code reviews or `council N`, ask each delegate for a score out of 10. Tell
+them to flag low-value or redundant tests and not deduct points for missing
+permanent tests on narrow fixes or UI polish when proof is provided.
+>>>>>>> upstream
 
-Do not wait idle. When a result arrives, check its findings against the code
-at once and decide what to fix while the other delegates run. Do not edit
-files while a delegate still reviews the same checkout. If the user's
-instructions mark a delegate as non-blocking, do not wait for it; treat a
-late result as feedback and do not record its score.
+## Running rounds
 
-For a code review, ask each delegate for a score out of 10.
-Tell code-review delegates not to deduct points for missing permanent tests on
-narrow fixes, UI polish, or exotic edges when the author provides verification
-proof, and to flag low-value or redundant new tests in the diff.
-Count each full review pass as one round.
-A fresh review after fixes starts a new round.
+- Verify each delegate's findings against the code as results arrive, but do
+  not edit files until all delegates finish the round.
+- Fix real bugs and run fresh rounds until every delegate hits `N/10` (or is
+  satisfied).
+- Fight scope creep: never add tests or helpers just to chase nits or higher
+  scores. If the PR size starts to grow meaningfully from review changes, stop
+  immediately and check with the user.
 
+## Reporting
+
+<<<<<<< local
 If the work ends in a pull request that the task lets you change, put the
 results in the PR description.
 Put this section before the model and harness line at the end:
+=======
+Report all results in the thread. If a PR is open, edit the PR description (do
+not post a comment) to place this table before the final attribution line:
+>>>>>>> upstream
 
 ```markdown
 ## Council review
@@ -125,6 +133,7 @@ Rounds: 2
 | <model of seat 3> | 6/10 | 9/10 |
 ```
 
+<<<<<<< local
 If a delegate gives no score, write `no score`. Do not invent one.
 For a seat that stopped at a usage limit, write `usage limit`.
 If the PR is open, edit the description. Do not post a comment for this.
@@ -167,3 +176,6 @@ approach, or says "arena".
 6. Show the criteria, the scores, the plan that you took as the base, the
    merged plan with the source of each part, and the parts that you rejected.
    Build it only when the user asks.
+=======
+Write `no score` if a delegate omits one; never invent a score.
+>>>>>>> upstream

@@ -5,7 +5,7 @@
       "id": "tstack",
       "repository": "t3dotgg/tstack",
       "ref": "main",
-      "revision": "1a1d7b076a633d31a33b2f3b984b7f9a9351246d",
+      "revision": "b4260d887cf22bd26617cdf86847138577d46414",
       "paths": {
         "skills/babysit-pr/": "skills/babysit-pr/",
         "skills/catch-up/": "skills/catch-up/",
@@ -47,7 +47,7 @@
       "id": "impeccable",
       "repository": "pbakaus/impeccable",
       "ref": "main",
-      "revision": "fd00b34ef636a3b69b82e500b18370664dc9274e",
+      "revision": "ffe5389fa7e3e17b82239604f6837ea1b15e47d6",
       "paths": {
         ".agents/skills/impeccable/": "skills/impeccable/",
         "LICENSE": "skills/impeccable/LICENSE",
