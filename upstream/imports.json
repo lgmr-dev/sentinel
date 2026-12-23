@@ -116,16 +116,16 @@
       "id": "vercel",
       "repository": "vercel-labs/agent-skills",
       "ref": "main",
-      "revision": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "revision": "18e8440f8e9eebe072fe1617bf19af957e942a97",
       "paths": {
         "skills/react-best-practices/": "skills/react-best-practices/",
         "skills/composition-patterns/": "skills/react-composition-patterns/"
       },
       "required": [
         "react-best-practices/SKILL.md",
-        "react-best-practices/AGENTS.md",
+        "react-best-practices/REFERENCE.md",
         "react-composition-patterns/SKILL.md",
-        "react-composition-patterns/AGENTS.md"
+        "react-composition-patterns/REFERENCE.md"
       ]
     }
   ]
