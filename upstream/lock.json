@@ -1,14 +1,14 @@
 {
   "version": 1,
   "inputs": {
-    "upstream/imports.json": "818ab266bb487ef42e3e46d5221eb7870d786c0b7eb107d0d405b4f891f91c83"
+    "upstream/imports.json": "2dcaee49add9ca16fd154afe2a2e281257163c743b79c9db2d16d41f444696d7"
   },
   "sources": {
     "tstack": "1a1d7b076a633d31a33b2f3b984b7f9a9351246d",
     "impeccable": "fd00b34ef636a3b69b82e500b18370664dc9274e",
     "frontend-design": "dbd4588f9e1033efb41dad4bef2f7947c8993d44",
     "pstack": "a19705b938adff9da71d626b13e8c7901370f8ef",
-    "vercel": "5a37a6329fbad3666c3207392a6a7c0110e92efb"
+    "vercel": "18e8440f8e9eebe072fe1617bf19af957e942a97"
   },
   "files": {
     "skills/babysit-pr/SKILL.md": {
@@ -961,23 +961,23 @@
       "sha256": "9a2ef071a41d68a93d67b4723558307d09bfbf9ff7c17591d5d797710a589f58",
       "executable": false
     },
-    "skills/react-best-practices/AGENTS.md": {
-      "source": "vercel",
-      "path": "skills/react-best-practices/AGENTS.md",
-      "sha256": "fc93e7421177bbf869cce892bc60a6c83a4517d974bc3bf65c4e2c1e58a6ccf6",
-      "executable": false
-    },
     "skills/react-best-practices/README.md": {
       "source": "vercel",
       "path": "skills/react-best-practices/README.md",
-      "sha256": "9eafb2123d3b8b2aef41fba0db2648a3f4f49996f8c7c8bb2c86263befd8b48a",
+      "sha256": "6faf4b01162000dcecd4cea1fd09af7013542fe9bacb5b35044d403e097784a9",
+      "executable": false
+    },
+    "skills/react-best-practices/REFERENCE.md": {
+      "source": "vercel",
+      "path": "skills/react-best-practices/REFERENCE.md",
+      "sha256": "fc93e7421177bbf869cce892bc60a6c83a4517d974bc3bf65c4e2c1e58a6ccf6",
       "executable": false
     },
     "skills/react-best-practices/SKILL.md": {
       "source": "vercel",
       "path": "skills/react-best-practices/SKILL.md",
-      "sha256": "71ed7794962fa6e803ee83030517b5b93a9f70fbfeb431ec4535c5480a8d8355",
-      "local": "74e45648634f8bc59ac21ffb1de71095dc53d15667344084c89315b7834710ab",
+      "sha256": "0d00155e1626c715a89a7d006f46b388df2bbe955cf46f67ca05dce49babeec5",
+      "local": "dd2a31947cf4d8d22c0ed5851ad81618977fecad2b658cc9ec052f72fc04557a",
       "executable": false
     },
     "skills/react-best-practices/metadata.json": {
@@ -1418,23 +1418,23 @@
       "sha256": "f4c7d68b29c82381baad059c4a7f09e868e71ec9c3115a26ad3ae7d24c0dfe1f",
       "executable": false
     },
-    "skills/react-composition-patterns/AGENTS.md": {
-      "source": "vercel",
-      "path": "skills/composition-patterns/AGENTS.md",
-      "sha256": "89e3ddd58fcf99a53a50e25dfd21b8cde1be5f10b7df6bacd3dfa6796932f516",
-      "executable": false
-    },
     "skills/react-composition-patterns/README.md": {
       "source": "vercel",
       "path": "skills/composition-patterns/README.md",
-      "sha256": "85915a43a6f0b4efe525e3cf6398dd866166da2025837c4460468a24a940da94",
+      "sha256": "d00dda237bae3180d6c92c8f98c50ed5b2b36e0ff7fadcafe1f1724a0ab07f59",
+      "executable": false
+    },
+    "skills/react-composition-patterns/REFERENCE.md": {
+      "source": "vercel",
+      "path": "skills/composition-patterns/REFERENCE.md",
+      "sha256": "89e3ddd58fcf99a53a50e25dfd21b8cde1be5f10b7df6bacd3dfa6796932f516",
       "executable": false
     },
     "skills/react-composition-patterns/SKILL.md": {
       "source": "vercel",
       "path": "skills/composition-patterns/SKILL.md",
-      "sha256": "e38e0eaa609316b10423a9a138ed95e35099accd3f735585295c8a8f165c28a3",
-      "local": "1819521165009176b0642b673d2eb56ce3de4f8dd3ad6e1d49b00ce4a05474b7",
+      "sha256": "bb3fd3c7778f65e40abcdb4eebac909ea563e72ad30dd7fa28e655c45d64113b",
+      "local": "96175d4f5184a3c0fd92af52e7be89473b21b0e5d90831a8d639d6db7202559a",
       "executable": false
     },
     "skills/react-composition-patterns/metadata.json": {
