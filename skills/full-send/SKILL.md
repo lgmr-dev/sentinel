@@ -86,8 +86,9 @@ All true on the latest commit:
 
 Try the available fixes. If you are still stuck, consult the council, even
 after review. This replaces instructions in other skills to ask the user
-about technical choices or review disputes. Give the council the options,
-evidence and what you tried. Follow its decision within the task. The
+about technical choices, review disputes or a PR that grows from review
+changes. Cut that growth first. Give the council the options, evidence and
+what you tried. Follow its decision within the task. The
 council cannot grant permission or waive a check.
 
 If the seats disagree, test the disputed point and give them the result.

@@ -50,7 +50,7 @@
       "source": "tstack",
       "path": "skills/full-send/SKILL.md",
       "sha256": "c5881d9f60e1611969da6bb245dfaf9d0efee1b414e1bddf531c28908636423b",
-      "local": "1fe748bf55554b998b150a8d99a90dafa32161a19f1085305b0b1e5d38d7e9c3",
+      "local": "53ac63d27f0bd5b4ad01abfdeeeae267891d1b7e75c20875bfcb6d555f010692",
       "executable": false
     },
     "skills/full-send/agents/openai.yaml": {
@@ -109,7 +109,7 @@
       "source": "tstack",
       "path": "skills/full-send/SKILL.md",
       "sha256": "c5881d9f60e1611969da6bb245dfaf9d0efee1b414e1bddf531c28908636423b",
-      "local": "1fe748bf55554b998b150a8d99a90dafa32161a19f1085305b0b1e5d38d7e9c3",
+      "local": "53ac63d27f0bd5b4ad01abfdeeeae267891d1b7e75c20875bfcb6d555f010692",
       "executable": false
     },
     "skills/babysit-pr/LICENSE": {
