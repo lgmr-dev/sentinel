@@ -15,7 +15,7 @@
       "source": "tstack",
       "path": "skills/babysit-pr/SKILL.md",
       "sha256": "6981b0a0aac2cbe657d2e37f1e02ef697b91f0f45eedbe0c3a731334294daca0",
-      "local": "97c7b8a71ab87d07506b3a146296d7386350a31e1d1aee6146b24f10eea88095",
+      "local": "13e3f15771192bc2a8cefebf8b4364a9ff084d794c4e351e67d9c32c689b7759",
       "executable": false
     },
     "skills/babysit-pr/scripts/pr-wait": {
@@ -36,7 +36,7 @@
       "source": "tstack",
       "path": "skills/council/SKILL.md",
       "sha256": "44c72131c024e50e781089898f104ef542f29c7dfe38e43c3c5cc733e34482f3",
-      "local": "5f04e9c84cb1c52d3e90688f13cc9321db17c0aee6ed7be8d26bc27e97a7fed9",
+      "local": "6b3912091e93d0585139029f7932b0a7abdda8ff82ff8d3a3a73d2c65d19e79b",
       "executable": false
     },
     "skills/file-pr/SKILL.md": {
@@ -50,7 +50,7 @@
       "source": "tstack",
       "path": "skills/full-send/SKILL.md",
       "sha256": "c5881d9f60e1611969da6bb245dfaf9d0efee1b414e1bddf531c28908636423b",
-      "local": "adab11695a1c11c69eb8cbbab4e063624a03bef080db7cbf4d4d3d08c7e43d54",
+      "local": "8c9ab55ed0dbad869027aa6f24b26c68806a1eaaf6a42a3dcfd5e85543029bc1",
       "executable": false
     },
     "skills/full-send/agents/openai.yaml": {
@@ -63,7 +63,7 @@
       "source": "tstack",
       "path": "skills/full-stop/SKILL.md",
       "sha256": "47845d55b7fadc34205e7f58ed79188b14bd2110bf057cd48c65fd458d0cdb04",
-      "local": "f19441bc68c2406e878055fac5bc9470563a983f835f84f08ba520d9976225d7",
+      "local": "af50e7968141b0195a375d4f365b4b6a6f91f02d6e688c0b10660b6e0099d552",
       "executable": false
     },
     "skills/full-stop/agents/openai.yaml": {
@@ -102,14 +102,14 @@
       "source": "tstack",
       "path": "skills/sol-loop/SKILL.md",
       "sha256": "b3e54c63e2652fca17f816e7441c5eaceb4b1cb7e139b740803bac32423cb49f",
-      "local": "2d63339134d609ad60e80d311cb231a19368f35c8d3771bfb42a18df097245fa",
+      "local": "c96047cfd10a2176bc76fe72f3d933dfaacbc86401b329d48a428bba5443c83f",
       "executable": false
     },
     "skills/full-stop/full-send.md": {
       "source": "tstack",
       "path": "skills/full-send/SKILL.md",
       "sha256": "c5881d9f60e1611969da6bb245dfaf9d0efee1b414e1bddf531c28908636423b",
-      "local": "adab11695a1c11c69eb8cbbab4e063624a03bef080db7cbf4d4d3d08c7e43d54",
+      "local": "8c9ab55ed0dbad869027aa6f24b26c68806a1eaaf6a42a3dcfd5e85543029bc1",
       "executable": false
     },
     "skills/babysit-pr/LICENSE": {
@@ -170,7 +170,7 @@
       "source": "impeccable",
       "path": ".agents/skills/impeccable/SKILL.md",
       "sha256": "903ebc632bb33cc27010f1f678c9b90bb1fb3555e3e006b6417c1fe820975815",
-      "local": "c39c8c81f9cdcaf84b5f527f68fafd1e959e986735c7ce5702ed1484a90ae54a",
+      "local": "d8127387273e61b32d282761337efe6a98fe6a9d131ddb75abe162881700e5f8",
       "executable": false
     },
     "skills/impeccable/agents/impeccable_asset_producer.toml": {

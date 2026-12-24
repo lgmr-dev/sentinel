@@ -8,10 +8,8 @@ description: Trigger this if the user says 'council' or 'arena'.
 Before auditing, address outstanding PR comments, fix known issues, and run
 checks (skip fixes to code being replaced).
 
-<<<<<<< local
-Bring in delegates to help with the user's request, usually for review or
-feedback. By default, take the members of the `council` role of the seats
-file, one seat each:
+Run read-only delegates in parallel. By default, take the members of the
+`council` role of the seats file, one seat each:
 
 ```sh
 node <this skill folder>/scripts/seat.mjs resolve council
@@ -90,36 +88,29 @@ of that seat:
 Copilot CLI and OpenCode can run models from several model families. Before
 you decide that a family is out of reach, check which of these CLIs are on the
 `PATH`.
-=======
-Run three read-only delegates in parallel (one flagship model from each of
-three different providers at high reasoning effort, such as Claude Opus, GPT
-Sol, and Gemini Pro, or whichever models the user names).
 
 For code reviews or `council N`, ask each delegate for a score out of 10. Tell
 them to flag low-value or redundant tests and not deduct points for missing
 permanent tests on narrow fixes or UI polish when proof is provided.
->>>>>>> upstream
 
 ## Running rounds
 
 - Verify each delegate's findings against the code as results arrive, but do
   not edit files until all delegates finish the round.
 - Fix real bugs and run fresh rounds until every delegate hits `N/10` (or is
-  satisfied).
+  satisfied), for at most 10 rounds. The user can set another limit in the
+  request or in their instructions. When the limit ends, report the open
+  findings and let the user decide.
 - Fight scope creep: never add tests or helpers just to chase nits or higher
   scores. If the PR size starts to grow meaningfully from review changes, stop
   immediately and check with the user.
 
 ## Reporting
 
-<<<<<<< local
-If the work ends in a pull request that the task lets you change, put the
-results in the PR description.
-Put this section before the model and harness line at the end:
-=======
-Report all results in the thread. If a PR is open, edit the PR description (do
-not post a comment) to place this table before the final attribution line:
->>>>>>> upstream
+Report all results in the thread. If a PR is open and the task lets you change
+it, edit the PR description (do not post a comment) to place this table before
+the final attribution line. When `git config --get sentinel.attribution` prints
+`off`, report in the thread only.
 
 ```markdown
 ## Council review
@@ -133,23 +124,8 @@ Rounds: 2
 | <model of seat 3> | 6/10 | 9/10 |
 ```
 
-<<<<<<< local
-If a delegate gives no score, write `no score`. Do not invent one.
+Write `no score` if a delegate omits one; never invent a score.
 For a seat that stopped at a usage limit, write `usage limit`.
-If the PR is open, edit the description. Do not post a comment for this.
-If there is no such PR, put the same results in the final reply only.
-When `git config --get sentinel.attribution` prints `off`, do not put this
-section in the PR. Put the results in the final reply only.
-
-If you agree with their recommendations, make the changes and request a fresh
-review after. Continue this process until all delegates are satisfied with the
-outcome, for at most 10 rounds. The user can set another limit in the request or
-in their instructions. When the limit ends, report the open findings and let
-the user decide.
-
-Do not let repeated reviews result in scope creep. It is your job to fight to
-keep scope limited. Never add tests or extract helpers solely to satisfy
-optional nits or chase a higher score once real bugs are fixed.
 
 ## Design mode
 
@@ -176,6 +152,3 @@ approach, or says "arena".
 6. Show the criteria, the scores, the plan that you took as the base, the
    merged plan with the source of each part, and the parts that you rejected.
    Build it only when the user asks.
-=======
-Write `no score` if a delegate omits one; never invent a score.
->>>>>>> upstream
