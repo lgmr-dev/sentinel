@@ -8,6 +8,7 @@ url_host='(\[[0-9A-Fa-f:.]+\]|[^]/[:space:]"'"'"',;<>()|`\\{}[]+)'
 home="([Hh][Tt][Tt][Pp][Ss]?://$url_host($url_char|\\($url_char*\\))*)?([A-Za-z]:)?(/|\\\\{1,2})([Uu][Ss][Ee][Rr][Ss]|home|root)(/|\\\\{1,2})([[:alnum:]._-]|%[0-9A-Fa-f]{2}|[^[:print:][:cntrl:]])+"
 web_url='^https?://[^/]'
 synthetic_homes='^$'
+openai_sandbox_home='/home/oai'
 system_homes='[/\\]users[/\\]+(shared|public|default)[.]*$'
 email='([[:alnum:]._%+-]|[^[:print:][:cntrl:][:space:]])+@([[:alnum:]-]|[^[:print:][:cntrl:][:space:]])+(\.([[:alnum:]-]|[^[:print:][:cntrl:][:space:]])+)*\.([[:alpha:]]|[^[:print:][:cntrl:][:space:]]){2,}'
 ssh_remote='(^|[^A-Za-z0-9._%+-])git@[A-Za-z0-9.-]+(:|/)[A-Za-z0-9._~/-]+'
@@ -27,7 +28,7 @@ fail() {
 real_homes() {
   grep -oE "$home( [[:alnum:]])?" | grep -viE "$web_url" |
     awk '/[Uu][Ss][Ee][Rr][Ss](\\|\/).* [[:alnum:]]$/ { print "users-path-with-a-space"; next } { sub(/ [[:alnum:]]$/, ""); print }' |
-    grep -viE "$system_homes" | sed -E 's#.*[/\\]##; s#[.]+$##' | grep -vixE "$synthetic_homes" || true
+    grep -viE "$system_homes" | grep -vxF "$openai_sandbox_home" | sed -E 's#.*[/\\]##; s#[.]+$##' | grep -vixE "$synthetic_homes" || true
 }
 
 ssh_fields() {

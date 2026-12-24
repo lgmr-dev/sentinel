@@ -106,7 +106,7 @@ skill when you say its words or when its description fits the task.
 | Profile | Skill | Say | Result |
 |---|---|---|---|
 | core | `full-send` | "full send" | The agent does the work, proves it, files the PR and merges it. |
-| core | `full-stop` | "full stop" | The same as `full-send`, but the agent does not merge. |
+| core | `full-stop` | "full stop" | The same as `full-send`, but the agent does not merge. If you push back on the open PR, the agent marks it as WIP until the point is resolved. |
 | core | `review-loop` | "review loop" or "sol loop" | One reviewer checks the change, for 10 rounds by default. It prefers another model family. At a usage limit, the next reviewer of the role continues. |
 | core | `council` | "council" | Several models review the change, for 10 rounds by default. A seat at a usage limit stops, and the other seats continue. |
 | core | `council` | "arena" | Each model writes a plan, a judge scores the plans, and the agent merges the best parts. |
