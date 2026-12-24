@@ -66,4 +66,4 @@ Routing: With no argument, read `reference/routing.md` and present its menu (nev
 
 Utilities: `.agents/skills/impeccable/scripts/impeccable pin <pin|unpin> <command>` creates or removes a standalone shortcut (relay stderr on error). For `hooks` or `doctor` (including questions about stale artifacts), load `reference/<name>.md`. Never repair `CONTEXT_STALE` drift as a side effect of design work (items marked `auto` fix on write).
 
-**Updates (Sentinel added this note):** Sentinel installs this skill. On `UPDATE_AVAILABLE` or `UPDATE_REQUIRED_FOR_WORLD_BUILDER`, tell the user to run the Sentinel installer. Do not run `impeccable update`.
+**Updates (Sentinel added this note):** Sentinel installs this skill. On `UPDATE_AVAILABLE` or `UPDATE_REQUIRED_FOR_WORLD_BUILDER`, tell the user to run the Sentinel installer in place of the update steps of the message. Stop when the message tells you to stop. Do not run `impeccable update`.

@@ -78,7 +78,7 @@ const files = [
   ['a personal mailbox before a file extension', `token_${addressOf('alice', 'gmail.com')}.json`, false],
   ['a Linux home folder with a system folder name', unixPath('home', 'default', '.ssh'), false],
   ['the home folder of the OpenAI sandbox', unixPath('home', 'oai'), true],
-  ['a home folder name that starts with the sandbox name', unixPath('home', 'oaida'), false],
+  ['a macOS home folder with the sandbox name', unixPath('Users', 'oai', '.config'), false],
 ];
 for (const [name, text, passes] of files) {
   test(`pre-commit ${passes ? 'accepts' : 'stops'} ${name}`, { skip }, (t) => {

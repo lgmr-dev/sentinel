@@ -109,6 +109,6 @@ that you cannot make:
   you cannot reverse.
 - The next step is an out-of-scope action like prod/data deletion.
 
-Then stop watching the PR and use the harness question tool with the PR link,
-blocker, what you tried, and options (recommendation first). Decide everything
-else yourself and list those calls in the final report.
+Then stop watching the PR and use the harness question tool with the PR link if
+available, blocker, what you tried, and options (recommendation first). Decide
+everything else yourself and list those calls in the final report.

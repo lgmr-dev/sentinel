@@ -107,9 +107,9 @@ permanent tests on narrow fixes or UI polish when proof is provided.
 
 ## Reporting
 
-Report all results in the thread. If a PR is open and the task lets you change
-it, edit the PR description (do not post a comment) to place this table before
-the final attribution line. When `git config --get sentinel.attribution` prints
+Report all results in the thread. If the work ends in a PR that the task lets
+you change, edit the PR description (do not post a comment) to place this table
+before the final attribution line. When `git config --get sentinel.attribution` prints
 `off`, report in the thread only.
 
 ```markdown
