@@ -19,3 +19,8 @@ regexes = ['''(?i)[/\\]users[/\\]{1,2}(shared|public|default)\.*$''']
 description = "A web URL with a home-like path"
 regexTarget = "match"
 regexes = ['''^(?i:https?)://[^/]''']
+
+[[rules.allowlists]]
+description = "The home folder of the OpenAI sandbox, which the Impeccable launcher tests for"
+regexTarget = "match"
+regexes = ['''^/home/oai$''']
