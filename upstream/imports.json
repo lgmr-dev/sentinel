@@ -47,7 +47,7 @@
       "id": "impeccable",
       "repository": "pbakaus/impeccable",
       "ref": "main",
-      "revision": "ffe5389fa7e3e17b82239604f6837ea1b15e47d6",
+      "revision": "4216d6b1d942f86182a098b63badabaff4019138",
       "paths": {
         ".agents/skills/impeccable/": "skills/impeccable/",
         "LICENSE": "skills/impeccable/LICENSE",
