@@ -1,11 +1,11 @@
 {
   "version": 1,
   "inputs": {
-    "upstream/imports.json": "e288e10269aa72c58cc5527c10677ad2ca405c2196b5ff34e6fcff75e2939259"
+    "upstream/imports.json": "227ef4c1f183c9fa531455a84178aebaa29a70006c60b09b79601a4cf8f0d14b"
   },
   "sources": {
     "tstack": "b4260d887cf22bd26617cdf86847138577d46414",
-    "impeccable": "ffe5389fa7e3e17b82239604f6837ea1b15e47d6",
+    "impeccable": "4216d6b1d942f86182a098b63badabaff4019138",
     "frontend-design": "dbd4588f9e1033efb41dad4bef2f7947c8993d44",
     "pstack": "a19705b938adff9da71d626b13e8c7901370f8ef",
     "vercel": "18e8440f8e9eebe072fe1617bf19af957e942a97"
@@ -169,8 +169,8 @@
     "skills/impeccable/SKILL.md": {
       "source": "impeccable",
       "path": ".agents/skills/impeccable/SKILL.md",
-      "sha256": "903ebc632bb33cc27010f1f678c9b90bb1fb3555e3e006b6417c1fe820975815",
-      "local": "ad799fd9905642e350e85c64fd68ed81d12c85d2361bc2bb62af7f4634b61e46",
+      "sha256": "097481471d48ad6576686fdc9e59001777a6979cdf833d0a76a6be3bc709786e",
+      "local": "e4f0cdbb27ab6870cf4b3808bcdea06ee06bb665c7a4bf7625a6b14f82036744",
       "executable": false
     },
     "skills/impeccable/agents/impeccable_asset_producer.toml": {
@@ -290,7 +290,7 @@
     "skills/impeccable/reference/critique.md": {
       "source": "impeccable",
       "path": ".agents/skills/impeccable/reference/critique.md",
-      "sha256": "c2701c41d54fe44de34d0abf083a34695e587a14ac74111f4bd3ef48ab883aa1",
+      "sha256": "794cc594ce5d52ce9b3804291176559d475f768dd6d80c13b5e7f91d57fcfce7",
       "executable": false
     },
     "skills/impeccable/reference/degraded/asset-producer.md": {
@@ -506,7 +506,7 @@
     "skills/impeccable/scripts/VERSION": {
       "source": "impeccable",
       "path": ".agents/skills/impeccable/scripts/VERSION",
-      "sha256": "f9053f799affbb63b8aee3aae069e12943ea1e19d0d952a4449eea43c56ec94b",
+      "sha256": "d0bb6d812c4e90e51125d492f802f07ef44caa77d04b54c86f6fb6c1e2ade20e",
       "executable": false
     },
     "skills/impeccable/scripts/command-metadata.json": {
@@ -530,7 +530,7 @@
     "skills/impeccable/scripts/engine-checksums.txt": {
       "source": "impeccable",
       "path": ".agents/skills/impeccable/scripts/engine-checksums.txt",
-      "sha256": "9c3413e7027dfcdf6c998a914291bd92de60e3fb0077b967335d255948a11b3e",
+      "sha256": "71073018b152387dc964cb3bbd5ae979ad336988fe6b995172b490001421dea1",
       "executable": false
     },
     "skills/impeccable/scripts/impeccable": {
